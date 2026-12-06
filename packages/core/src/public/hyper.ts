@@ -1,3 +1,5 @@
+import type { PaymentSession, PaymentSessionOptions } from "./payment-session.js";
+
 /** Page-level options: the same for every payment on the page (doc 07 §4). */
 export interface HyperOptions {
   /** Business profile. Required for v2 sessions. */
@@ -16,6 +18,11 @@ export interface HyperOptions {
 export interface Hyper {
   /** Version of the loaded `hyper.js`. */
   readonly version: string;
+  /**
+   * Starts a session for one payment.
+   * @throws IntegrationError (rejects) for a malformed or mismatched credential
+   */
+  initPaymentSession(options: PaymentSessionOptions): Promise<PaymentSession>;
 }
 
 /**

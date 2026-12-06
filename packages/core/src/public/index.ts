@@ -3,3 +3,4 @@ export type { HyperErrorCode, HyperErrorType, IntegrationErrorCode } from "../er
 export type { HyperError } from "../errors/hyper-error.js";
 export { IntegrationError } from "../errors/integration-error.js";
 export type { Hyper, HyperFactory, HyperOptions } from "./hyper.js";
+export type { PaymentSession, PaymentSessionOptions, SessionState } from "./payment-session.js";
