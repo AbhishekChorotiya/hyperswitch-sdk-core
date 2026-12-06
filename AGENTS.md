@@ -1,0 +1,35 @@
+# AGENTS.md
+
+Conventions for contributors and AI assistants. The design lives in
+[`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs); read the doc for the area you touch before changing it.
+
+## Commands
+
+| Command          | What it does                                                             |
+| ---------------- | ------------------------------------------------------------------------ |
+| `pnpm install`   | Install (Node 26, pnpm 12; both pinned in `package.json`)                |
+| `pnpm build`     | Build every package (Vite for JS, `tsc -b` for `.d.ts`)                  |
+| `pnpm check`     | Typecheck, lint, tests and package checks (publint, Are The Types Wrong) |
+| `pnpm format`    | Prettier                                                                 |
+| `pnpm changeset` | Describe a change for the changelog and version bump                     |
+
+## Rules
+
+- **Core is platform-neutral** (doc 17 §3). No DOM, no Node built-ins, no `fetch`, timers, `Date.now()` or `Math.random()`. Use the ports in `src/ports`. Lint and `lib: ["es2022"]` enforce this.
+- **Expected failures are values** (`Result`, `HyperError`); integration mistakes throw `IntegrationError` (doc 14).
+- **Names** follow doc 04: kebab-case files, named exports only, no enums (string-literal unions), `is/has/can…` booleans, `camelCase` in the SDK and `snake_case` only in wire types.
+- **Normal flow first.** Browser, connector or backend quirks go in a `with<Workaround>` wrapper in a `workarounds/` folder, with a JSDoc that says when to remove it (doc 04 §10).
+- **Security** (doc 09): no card data, secrets or PII in logs, errors or storage. Mark security reasoning with `// SECURITY:`.
+- **Dependencies:** add versions to the catalog in `pnpm-workspace.yaml` and use `catalog:` in `package.json`. New versions must be at least 3 days old.
+- Every public export has TSDoc. Comments explain _why_, not _what_.
+
+## Layout
+
+```
+packages/core/src/
+  public/   merchant-facing types (re-exported by @hyperswitch/hyper-js)
+  errors/   HyperError, IntegrationError, codes
+  ports/    platform interfaces (clock, random, storage, visibility, …)
+  lib/      result, async (sleep, timeout, retry, poll), ids
+tooling/    shared tsconfig, ESLint and Vite presets
+```
