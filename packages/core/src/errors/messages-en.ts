@@ -1,0 +1,37 @@
+import type { HyperErrorCode } from "./codes.js";
+
+/**
+ * English customer-facing text per error code. Interim fallback: localized catalogs
+ * (`error.<code>`) arrive with `@hyperswitch/assets` and FormatJS in M1 (doc 16).
+ */
+export const ERROR_MESSAGES_EN: Readonly<Record<HyperErrorCode, string>> = {
+  card_number_incomplete: "Your card number is incomplete.",
+  card_number_invalid: "Your card number is invalid.",
+  card_brand_unsupported: "This card brand is not accepted.",
+  expiry_incomplete: "Your card's expiration date is incomplete.",
+  expiry_invalid: "Your card's expiration date is invalid.",
+  expiry_in_past: "Your card has expired.",
+  cvc_incomplete: "Your card's security code is incomplete.",
+  cvc_invalid: "Your card's security code is invalid.",
+  cvc_required: "Enter your card's security code.",
+  field_required: "This field is required.",
+  field_invalid: "This value is invalid.",
+  card_declined: "Your card was declined.",
+  payment_failed: "The payment could not be completed. Try another payment method.",
+  payment_method_unavailable: "This payment method is not available.",
+  next_action_unsupported: "This payment method cannot be completed here.",
+  authentication_failed: "We could not verify your payment.",
+  authentication_cancelled: "Payment verification was cancelled.",
+  session_expired: "This payment session has expired. Refresh the page and try again.",
+  session_completed: "This payment is already complete.",
+  wallet_unavailable: "This wallet is not available.",
+  wallet_denied: "The wallet declined the payment.",
+  wallet_cancelled: "The wallet payment was cancelled.",
+  wallet_amount_mismatch: "The amount changed. Try again.",
+  wallet_requires_button: "Use the wallet button to pay.",
+  network_timeout: "The connection timed out. Try again.",
+  network_offline: "You appear to be offline. Check your connection and try again.",
+  api_unexpected_response: "Something went wrong. Try again.",
+  next_action_loop_exceeded: "Something went wrong. Try again.",
+  internal_error: "Something went wrong. Try again.",
+};

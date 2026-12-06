@@ -1,8 +1,14 @@
 import type { ClientPaymentMethodsListWire } from "@hyperswitch/wire";
 import * as z from "zod";
 
-import type { AvailablePaymentMethod, PaymentKind, PaymentSummary } from "../../domain/payment.js";
+import type {
+  AvailablePaymentMethod,
+  PaymentExperience,
+  PaymentKind,
+  PaymentSummary,
+} from "../../domain/payment.js";
 import { PAYMENT_STATUSES } from "../../domain/payment-status.js";
+import { readTimestamp } from "./timestamp.js";
 import type { ContractReporter } from "./tolerant.js";
 import { forWire, issuePath, readEnum } from "./tolerant.js";
 
@@ -56,22 +62,24 @@ export function readPaymentMethodList(
     return undefined;
   }
   const { intent_data: intent, payment_methods_enabled: methods } = parsed.data;
+  const expiresAt = intent.expires_on ? readTimestamp(intent.expires_on) : undefined;
 
   const payment: PaymentSummary = {
     id: intent.payment_id,
     status: readEnum(intent.status, PAYMENT_STATUSES, {
       location: "intent_data.status",
-      fallback: undefined,
+      fallback: "processing",
       report,
     }),
     amount: intent.amount,
-    currency: intent.currency ?? undefined,
     kind: paymentKind(intent),
+    ...(intent.currency && { currency: intent.currency }),
     ...(intent.merchant_name && { merchantName: intent.merchant_name }),
     ...(intent.return_url && { returnUrl: intent.return_url }),
-    ...(intent.expires_on && { expiresAt: intent.expires_on }),
+    ...(expiresAt && { expiresAt }),
   };
-  return { payment, paymentMethods: mergeCardTypes(methods.map(toAvailableMethod)) };
+  const available = methods.map((method) => toAvailableMethod(method, report));
+  return { payment, paymentMethods: mergeCardTypes(available) };
 }
 
 function paymentKind(intent: {
@@ -94,15 +102,42 @@ const CAN_SAVE = {
   unsupported: "no",
 } as const satisfies Record<string, AvailablePaymentMethod["canSave"]>;
 
-function toAvailableMethod(method: z.output<typeof methodSchema>): AvailablePaymentMethod {
+// `link_wallet` and `collect_otp` have no SDK flow yet (doc 23); they are left out on purpose.
+const EXPERIENCES = {
+  redirect_to_url: "redirect",
+  invoke_sdk_client: "sdk",
+  display_qr_code: "qr",
+  one_click: "one-click",
+  display_wait_screen: "wait-screen",
+  invoke_payment_app: "payment-app",
+  link_wallet: undefined,
+  collect_otp: undefined,
+} as const satisfies Record<string, PaymentExperience | undefined>;
+
+function toAvailableMethod(
+  method: z.output<typeof methodSchema>,
+  report: ContractReporter,
+): AvailablePaymentMethod {
   const isCard = method.payment_method === "card";
+  const canSave = readEnum(method.customer_acceptance_support, objectKeys(CAN_SAVE), {
+    location: "payment_methods_enabled.customer_acceptance_support",
+    fallback: undefined,
+    report,
+  });
+  const experience = (method.payment_experience ?? []).flatMap((value) => {
+    const known = readEnum(value, objectKeys(EXPERIENCES), {
+      location: "payment_methods_enabled.payment_experience",
+      fallback: undefined,
+      report,
+    });
+    const mapped = known === undefined ? undefined : EXPERIENCES[known];
+    return mapped === undefined ? [] : [mapped];
+  });
   return {
     type: isCard ? "card" : method.payment_method_type,
     category: method.payment_method,
-    canSave: Object.hasOwn(CAN_SAVE, method.customer_acceptance_support)
-      ? CAN_SAVE[method.customer_acceptance_support as keyof typeof CAN_SAVE]
-      : "no",
-    experience: method.payment_experience ?? [],
+    canSave: canSave === undefined ? "no" : CAN_SAVE[canSave],
+    experience,
     ...(method.card_networks && { cardNetworks: method.card_networks }),
     ...(method.bank_names && { banks: method.bank_names }),
   };
@@ -121,4 +156,8 @@ function mergeCardTypes(methods: readonly AvailablePaymentMethod[]): AvailablePa
       ? "some-connectors"
       : "no";
   return [{ ...first, canSave, cardNetworks: [...networks] }, ...others];
+}
+
+function objectKeys<Key extends string>(record: Readonly<Record<Key, unknown>>): Key[] {
+  return Object.keys(record) as Key[];
 }

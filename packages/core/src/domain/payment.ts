@@ -6,12 +6,12 @@ export type PaymentKind = "payment" | "setup" | "payment-and-save" | "recurring"
 /** Read-only payment data from the server (doc 07 §5.2). Public: no prefill, no credential. */
 export interface PaymentSummary {
   readonly id: string;
-  /** `undefined` when the backend sent a status this SDK does not know yet. */
-  readonly status: PaymentStatus | undefined;
+  /** A status newer than this SDK reads as `processing` (doc 28 §3). */
+  readonly status: PaymentStatus;
   /** Minor units. */
   readonly amount: number;
   /** ISO 4217. */
-  readonly currency: string | undefined;
+  readonly currency?: string;
   readonly merchantName?: string;
   readonly kind: PaymentKind;
   /** Server default return URL. */
@@ -20,15 +20,23 @@ export interface PaymentSummary {
   readonly expiresAt?: string;
 }
 
+/** How a payment method completes (doc 07 §5.1). */
+export type PaymentExperience =
+  "redirect" | "sdk" | "qr" | "one-click" | "wait-screen" | "payment-app";
+
 /**
  * A payment method the merchant enabled for this payment (doc 07 §5.1).
- * `credit` and `debit` are merged into `card` (doc 07 §5.1).
+ * `credit` and `debit` are merged into `card`.
  */
 export interface AvailablePaymentMethod {
+  /** Backend `payment_method_type`, except `card` for credit and debit. */
   readonly type: string;
+  /** Backend `payment_method`: `card`, `wallet`, `bank_redirect`, … */
   readonly category: string;
+  /** Backend card network names (`Visa`, `AmericanExpress`, …) until brand mapping (doc 13). */
   readonly cardNetworks?: readonly string[];
+  /** Backend bank codes (`ing`, `abn_amro`, …) until bank display names (doc 24). */
   readonly banks?: readonly string[];
   readonly canSave: "yes" | "some-connectors" | "no";
-  readonly experience: readonly string[];
+  readonly experience: readonly PaymentExperience[];
 }
