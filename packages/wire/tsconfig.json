@@ -1,3 +1,5 @@
 {
-  "extends": "@repo/tsconfig/core.json"
+  "extends": "@repo/tsconfig/core.json",
+  // Type checks only: nothing is built or published.
+  "compilerOptions": { "composite": false, "noEmit": true }
 }

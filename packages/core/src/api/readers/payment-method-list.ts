@@ -1,4 +1,3 @@
-import type { ClientPaymentMethodsListWire } from "@hyperswitch/wire";
 import * as z from "zod";
 
 import type {
@@ -10,34 +9,14 @@ import type {
 import { PAYMENT_STATUSES } from "../../domain/payment-status.js";
 import { readTimestamp } from "./timestamp.js";
 import type { ContractReporter } from "./tolerant.js";
-import { forWire, issuePath, readEnum } from "./tolerant.js";
+import { issuePath, readEnum } from "./tolerant.js";
+import type {
+  ClientPaymentMethodsListWire,
+  ResponsePaymentMethodsEnabledForClientWire,
+} from "../wire/index.js";
 
 // E1 `GET /payments/{payment_id}/client` (doc 10 §E1). Reads only the fields the SDK uses;
 // unknown fields are dropped and unknown enum values fall back (doc 28 §3).
-
-/** The E1 fields the SDK reads (doc 10 §E1). Everything else in the response is ignored. */
-export interface PaymentMethodListWireSubset {
-  readonly payment_methods_enabled: readonly {
-    readonly payment_method: string;
-    readonly payment_method_type: string;
-    readonly card_networks?: readonly string[] | null | undefined;
-    readonly bank_names?: readonly string[] | null | undefined;
-    readonly payment_experience?: readonly string[] | null | undefined;
-    readonly customer_acceptance_support: string;
-  }[];
-  readonly intent_data: {
-    readonly payment_id: string;
-    readonly status: string;
-    readonly amount: number;
-    readonly currency?: string | null | undefined;
-    readonly merchant_name?: string | null | undefined;
-    readonly return_url?: string | null | undefined;
-    readonly expires_on?: string | null | undefined;
-    readonly setup_future_usage?: string | null | undefined;
-    readonly payment_type?: string | null | undefined;
-    readonly mandate_payment?: unknown;
-  };
-}
 
 const methodSchema = z.object({
   payment_method: z.string(),
@@ -49,24 +28,21 @@ const methodSchema = z.object({
 });
 
 /** E1 reader schema; also exported into `contract-manifest.json`. */
-export const paymentMethodListSchema: z.ZodType<PaymentMethodListWireSubset> =
-  forWire<ClientPaymentMethodsListWire>()(
-    z.object({
-      payment_methods_enabled: z.array(methodSchema),
-      intent_data: z.object({
-        payment_id: z.string(),
-        status: z.string(),
-        amount: z.number(),
-        currency: z.string().nullish(),
-        merchant_name: z.string().nullish(),
-        return_url: z.string().nullish(),
-        expires_on: z.string().nullish(),
-        setup_future_usage: z.string().nullish(),
-        payment_type: z.string().nullish(),
-        mandate_payment: z.unknown().optional(),
-      }),
-    }),
-  ) satisfies z.ZodType<PaymentMethodListWireSubset>;
+export const paymentMethodListSchema: z.ZodType<ClientPaymentMethodsListWire> = z.object({
+  payment_methods_enabled: z.array(methodSchema),
+  intent_data: z.object({
+    payment_id: z.string(),
+    status: z.string(),
+    amount: z.number(),
+    currency: z.string().nullish(),
+    merchant_name: z.string().nullish(),
+    return_url: z.string().nullish(),
+    expires_on: z.string().nullish(),
+    setup_future_usage: z.string().nullish(),
+    payment_type: z.string().nullish(),
+    mandate_payment: z.unknown().optional(),
+  }),
+});
 
 export interface PaymentMethodList {
   readonly payment: PaymentSummary;
@@ -141,7 +117,7 @@ const EXPERIENCES = {
 } as const satisfies Record<string, PaymentExperience | undefined>;
 
 function toAvailableMethod(
-  method: PaymentMethodListWireSubset["payment_methods_enabled"][number],
+  method: ResponsePaymentMethodsEnabledForClientWire,
   report: ContractReporter,
 ): AvailablePaymentMethod {
   const isCard = method.payment_method === "card";

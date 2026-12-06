@@ -305,9 +305,6 @@ importers:
 
   packages/core:
     dependencies:
-      '@hyperswitch/wire':
-        specifier: workspace:*
-        version: link:../wire
       uuid:
         specifier: 'catalog:'
         version: 14.0.3
@@ -348,33 +345,24 @@ importers:
 
   packages/wire:
     devDependencies:
-      '@arethetypeswrong/cli':
-        specifier: 'catalog:'
-        version: 0.18.5
+      '@hyperswitch/core':
+        specifier: workspace:*
+        version: link:../core
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../tooling/eslint-config
       '@repo/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
-      '@repo/vite-config':
-        specifier: workspace:*
-        version: link:../../tooling/vite-config
       eslint:
         specifier: 'catalog:'
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       openapi-typescript:
         specifier: 'catalog:'
         version: 7.13.0(typescript@6.0.3)
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.1(jiti@2.7.0)(yaml@2.9.1)
 
   tooling/eslint-config:
     dependencies:

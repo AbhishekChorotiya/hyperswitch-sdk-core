@@ -126,7 +126,6 @@
     "check:package": "publint --strict && attw --pack --profile node16"
   },
   "dependencies": {
-    "@hyperswitch/wire": "workspace:*",
     "uuid": "catalog:",
     "xstate": "catalog:",
     "zod": "catalog:",

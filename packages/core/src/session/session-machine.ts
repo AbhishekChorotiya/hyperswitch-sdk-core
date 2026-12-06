@@ -1,65 +1,51 @@
-import { assign, createActor, fromPromise, setup } from "xstate";
+import { assign, createActor, fromPromise, setup, waitFor } from "xstate";
 
+import type { ApiFailure } from "../api/map-api-error.js";
 import type { PaymentMethodList } from "../api/readers/payment-method-list.js";
 import { isTerminalPaymentStatus } from "../domain/payment-status.js";
-import type { HyperError } from "../errors/hyper-error.js";
-import type { IntegrationError } from "../errors/integration-error.js";
 import type { Result } from "../lib/result.js";
 import type { ClockPort } from "../ports/clock.js";
-
-/** What loading a session can end in, besides success (doc 25 §6). */
-export type LoadFailure =
-  | { readonly kind: "expired" }
-  | { readonly kind: "error"; readonly error: HyperError }
-  | { readonly kind: "integration"; readonly error: IntegrationError };
 
 /** States of the session lifecycle (doc 25 §6). `loading` and `failed` are internal. */
 export type SessionMachineState =
   "loading" | "ready" | "completed" | "expired" | "failed" | "destroyed";
 
-export interface SessionMachineSnapshot {
+interface SessionMachineSnapshot {
   readonly state: SessionMachineState;
+  /** Set once E1 loaded. */
   readonly list: PaymentMethodList | undefined;
-  readonly failure: Exclude<LoadFailure, { kind: "expired" }> | undefined;
-}
-
-/** Effects the machine needs; the engine provides real ones, tests provide fakes (doc 18). */
-export interface SessionMachineEffects {
-  /** E1. */
-  loadPaymentMethodList(): Promise<Result<PaymentMethodList, LoadFailure>>;
+  /** Set in `failed`; `undefined` there means an SDK bug (the load threw). */
+  readonly failure: ApiFailure | undefined;
 }
 
 /** A running session machine, narrowed to what the engine uses. */
 export interface SessionActor {
-  getSnapshot(): SessionMachineSnapshot;
-  subscribe(listener: (snapshot: SessionMachineSnapshot) => void): () => void;
-  expire(): void;
+  /** Resolves with the first snapshot after `loading`. */
+  readonly settled: Promise<SessionMachineSnapshot>;
+  subscribe(listener: (snapshot: SessionMachineSnapshot) => void): void;
   stop(): void;
 }
 
-interface Context {
-  readonly now: () => number;
-  readonly list: PaymentMethodList | undefined;
-  readonly failure: SessionMachineSnapshot["failure"];
-}
+type Load = () => Promise<Result<PaymentMethodList, ApiFailure>>;
 
-type Event = { readonly type: "session.expire" } | { readonly type: "session.destroy" };
+const isExpiredFailure = (failure: ApiFailure): boolean =>
+  failure.kind === "error" && failure.error.code === "session_expired";
 
-// Shape of the lifecycle only; effects are injected through `provide` (doc 28 §6.1).
+// Shape of the lifecycle only; the E1 call is injected through `provide` (doc 28 §6.1).
 // `busy` (flows) and `refresh` arrive with confirm in M1.
 const machine = setup({
   types: {
-    context: {} as Context,
-    events: {} as Event,
+    context: {} as Omit<SessionMachineSnapshot, "state"> & { readonly now: () => number },
+    events: {} as { readonly type: "session.destroy" },
     input: {} as { readonly now: () => number },
   },
   actors: {
-    loadPaymentMethodList: fromPromise<Result<PaymentMethodList, LoadFailure>>(() =>
-      Promise.reject(new Error("loadPaymentMethodList is provided by the engine")),
+    load: fromPromise<Result<PaymentMethodList, ApiFailure>>(() =>
+      Promise.reject(new Error("`load` is provided by the engine")),
     ),
   },
   delays: {
-    // The actor's clock (ClockPort) runs the timer; `now` is the same clock.
+    // The actor's clock (ClockPort) runs the timer; `now` reads the same clock.
     untilExpiry: ({ context }) => {
       const expiresAt = context.list?.payment.expiresAt;
       return expiresAt === undefined ? 0 : Math.max(0, Date.parse(expiresAt) - context.now());
@@ -78,7 +64,7 @@ const machine = setup({
   states: {
     loading: {
       invoke: {
-        src: "loadPaymentMethodList",
+        src: "load",
         onDone: [
           {
             guard: ({ event }) => event.output.ok,
@@ -88,21 +74,18 @@ const machine = setup({
             }),
           },
           {
-            guard: ({ event }) => !event.output.ok && event.output.error.kind === "expired",
+            guard: ({ event }) => !event.output.ok && isExpiredFailure(event.output.error),
             target: "expired",
           },
           {
             target: "failed",
             actions: assign({
-              failure: ({ event }) =>
-                !event.output.ok && event.output.error.kind !== "expired"
-                  ? event.output.error
-                  : undefined,
+              failure: ({ event }) => (event.output.ok ? undefined : event.output.error),
             }),
           },
         ],
-        // A thrown effect is an SDK bug, not an expected failure.
-        onError: { target: "failed" },
+        // A thrown load is an SDK bug, not an expected failure.
+        onError: "failed",
       },
     },
     loaded: {
@@ -110,7 +93,6 @@ const machine = setup({
     },
     ready: {
       after: { untilExpiry: { guard: "hasExpiry", target: "expired" } },
-      on: { "session.expire": "expired" },
     },
     completed: {},
     expired: {},
@@ -120,21 +102,16 @@ const machine = setup({
   },
 });
 
-/** Starts the session machine with the given effects and clock. */
-export function startSessionMachine(
-  effects: SessionMachineEffects,
-  { clock }: { clock: ClockPort },
-): SessionActor {
-  const actor = createActor(
-    machine.provide({
-      actors: { loadPaymentMethodList: fromPromise(() => effects.loadPaymentMethodList()) },
-    }),
-    { clock, input: { now: () => clock.now() } },
-  );
+/** Starts the session machine: loads E1 with `load`, then runs the expiry timer on `clock`. */
+export function startSessionMachine(load: Load, clock: ClockPort): SessionActor {
+  const actor = createActor(machine.provide({ actors: { load: fromPromise(load) } }), {
+    clock,
+    input: { now: () => clock.now() },
+  });
   const toSnapshot = (): SessionMachineSnapshot => {
     const { value, context } = actor.getSnapshot();
+    // `loaded` is transient (`always`), so it is never observed outside the machine.
     return {
-      // `loaded` is transient (`always`), so it is never observed.
       state: value === "loaded" ? "loading" : value,
       list: context.list,
       failure: context.failure,
@@ -142,17 +119,13 @@ export function startSessionMachine(
   };
   actor.start();
   return {
-    getSnapshot: toSnapshot,
+    settled: waitFor(actor, (snapshot) => snapshot.value !== "loading", { timeout: Infinity }).then(
+      toSnapshot,
+    ),
     subscribe(listener) {
-      const subscription = actor.subscribe(() => {
+      actor.subscribe(() => {
         listener(toSnapshot());
       });
-      return () => {
-        subscription.unsubscribe();
-      };
-    },
-    expire() {
-      actor.send({ type: "session.expire" });
     },
     stop() {
       actor.send({ type: "session.destroy" });

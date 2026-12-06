@@ -1,7 +1,7 @@
 name: wire-sync
 
 # Regenerates @hyperswitch/wire from the latest backend release and opens a PR (doc 28 §7).
-# Typecheck failures in that PR list every SDK file that must change.
+# Typecheck failures in that PR name every SDK wire type that no longer matches the spec.
 
 on:
   schedule:
@@ -54,9 +54,10 @@ jobs:
             echo "Regenerated \`@hyperswitch/wire\` from \`juspay/hyperswitch@${{ steps.tag.outputs.tag }}\`."
             echo
             if [ "${{ steps.typecheck.outcome }}" = "success" ]; then
-              echo "Typecheck passes: no SDK code reads a changed field."
+              echo "Typecheck passes: the SDK's wire types still match the spec."
             else
-              echo "**Typecheck fails.** These SDK files must change (doc 28 §8):"
+              echo "**Typecheck fails.** Each error names a field that differs from the spec,"
+              echo "or a \`…NotInSpec\` entry to add or remove (doc 28 §3):"
               echo
               echo '```'
               grep -E "error TS" typecheck.log | head -50

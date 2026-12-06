@@ -120,21 +120,19 @@ class RetryableStatus extends Error {
 
 /**
  * Shows every final response to the capability registry (doc 28 §5) and reports capabilities
- * that turned out to be missing. Runs outermost, so it sees responses after retries.
+ * that turned out to be missing, with the backend version when it sent one. Runs outermost, so
+ * it sees responses after retries.
  */
 export function capabilityProbe(
   registry: CapabilityRegistry,
-  onMissing: (name: CapabilityName) => void,
+  onMissing: (name: CapabilityName, backendVersion: string | undefined) => void,
 ): Interceptor {
   return async (call, next) => {
     const response = await next(call);
-    const changed = registry.observe({
-      endpointId: call.endpointId,
-      status: response.status,
-      headers: response.headers,
-      body: response.body,
-    });
-    for (const name of changed) if (!registry.has(name)) onMissing(name);
+    const { status, headers, body } = response;
+    for (const name of registry.observe({ endpointId: call.endpointId, status, headers, body })) {
+      onMissing(name, headers["x-hyperswitch-version"]);
+    }
     return response;
   };
 }

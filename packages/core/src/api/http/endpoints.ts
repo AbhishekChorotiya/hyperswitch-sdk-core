@@ -1,23 +1,23 @@
-import type { WireMethod, WirePath } from "@hyperswitch/wire";
-
 /** How the client calls one backend endpoint (doc 10 §3, §8). */
-export interface EndpointSpec<Method extends WireMethod = WireMethod> {
+export interface EndpointSpec<
+  Method extends "get" | "post" = "get" | "post",
+  Path extends string = string,
+> {
   readonly method: Method;
-  readonly path: WirePath<Method>;
+  /** Path template, for example `/payments/{payment_id}`. */
+  readonly path: Path;
   readonly timeoutMs: number;
   /** Safe to send again after a network failure or 5xx. Only GETs are (doc 10 §8). */
   readonly isIdempotent: boolean;
 }
 
 /**
- * Every endpoint the SDK calls, by id. Paths are checked against the generated wire types, so a
- * moved endpoint fails to compile here. A new endpoint is one entry.
+ * Every endpoint the SDK calls, by id. A new endpoint is one entry. `@hyperswitch/wire` checks
+ * each method and path against the pinned backend spec (doc 28 §3).
  */
 export const ENDPOINTS: {
-  readonly paymentMethodList: EndpointSpec<"get"> & {
-    readonly path: "/payments/{payment_id}/client";
-  };
-  readonly retrievePayment: EndpointSpec<"get"> & { readonly path: "/payments/{payment_id}" };
+  readonly paymentMethodList: EndpointSpec<"get", "/payments/{payment_id}/client">;
+  readonly retrievePayment: EndpointSpec<"get", "/payments/{payment_id}">;
 } = {
   /** E1 */
   paymentMethodList: {
@@ -36,3 +36,9 @@ export const ENDPOINTS: {
 };
 
 export type EndpointId = keyof typeof ENDPOINTS;
+
+/**
+ * Endpoints the pinned spec does not list (not released yet, or missing from the spec, like the
+ * SDK config). Format as in `ClientPaymentMethodsListNotInSpec`.
+ */
+export type EndpointsNotInSpec = never;

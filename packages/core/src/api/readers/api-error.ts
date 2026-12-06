@@ -1,5 +1,7 @@
 import * as z from "zod";
 
+import type { ErrorResponseWire } from "../wire/index.js";
+
 /** Backend error envelope, read tolerantly (doc 10 §7). */
 export interface BackendError {
   readonly code: string;
@@ -9,14 +11,7 @@ export interface BackendError {
 }
 
 /** Backend error envelope reader schema; also exported into `contract-manifest.json`. */
-export const errorEnvelopeSchema: z.ZodType<{
-  readonly error: {
-    readonly code: string;
-    readonly type?: string | null | undefined;
-    readonly error_type?: string | null | undefined;
-    readonly message?: string | null | undefined;
-  };
-}> = z.object({
+export const errorEnvelopeSchema: z.ZodType<ErrorResponseWire> = z.object({
   error: z.object({
     code: z.string(),
     type: z.string().nullish(),

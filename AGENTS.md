@@ -5,14 +5,14 @@ Conventions for contributors and AI assistants. The design lives in
 
 ## Commands
 
-| Command          | What it does                                                             |
-| ---------------- | ------------------------------------------------------------------------ |
-| `pnpm install`   | Install (Node 26, pnpm 12; both pinned in `package.json`)                |
-| `pnpm build`     | Build every package (Vite for JS, `tsc -b` for `.d.ts`)                  |
-| `pnpm check`     | Typecheck, lint, tests and package checks (publint, Are The Types Wrong) |
-| `pnpm format`    | Prettier                                                                 |
-| `pnpm contract`  | Regenerate `packages/wire/contract-manifest.json` after `pnpm build`     |
-| `pnpm changeset` | Describe a change for the changelog and version bump                     |
+| Command          | What it does                                                         |
+| ---------------- | -------------------------------------------------------------------- |
+| `pnpm install`   | Install (Node 26, pnpm 12; both pinned in `package.json`)            |
+| `pnpm build`     | Build every package (Vite for JS, `tsc -b` for `.d.ts`)              |
+| `pnpm check`     | Typecheck, lint, tests, package checks and the backend spec check    |
+| `pnpm format`    | Prettier                                                             |
+| `pnpm contract`  | Regenerate `packages/wire/contract-manifest.json` after `pnpm build` |
+| `pnpm changeset` | Describe a change for the changelog and version bump                 |
 
 ## Rules
 
@@ -20,6 +20,7 @@ Conventions for contributors and AI assistants. The design lives in
 - **Expected failures are values** (`Result`, `HyperError`); integration mistakes throw `IntegrationError` (doc 14).
 - **Names** follow doc 04: kebab-case files, named exports only, no enums (string-literal unions), `is/has/can…` booleans, `camelCase` in the SDK and `snake_case` only in wire types.
 - **Normal flow first.** Browser, connector or backend quirks go in a `with<Workaround>` wrapper in a `workarounds/` folder, with a JSDoc that says when to remove it (doc 04 §10).
+- **Backend fields** are hand-written in `api/wire` (only what the SDK uses). A field the pinned spec does not have yet is optional and listed in the type's `…NotInSpec` list; `pnpm check` tells you when to add or remove entries (doc 28 §3.1).
 - **Security** (doc 09): no card data, secrets or PII in logs, errors or storage. Mark security reasoning with `// SECURITY:`.
 - **Dependencies:** add versions to the catalog in `pnpm-workspace.yaml` and use `catalog:` in `package.json`. New versions must be at least 3 days old.
 - Every public export has TSDoc. Comments explain _why_, not _what_.
@@ -33,11 +34,11 @@ packages/core/src/
   ports/    platform interfaces (clock, random, storage, visibility, device, …)
   providers/ capability providers (secure input, next-action presenter, wallets)
   lib/      result, async (sleep, timeout, retry, poll), ids
-  api/      HTTP client, readers, gateway, capabilities, contract (only place importing wire)
+  api/      HTTP client, wire types, readers, gateway, capabilities, contract
   flags/    remote flag registry (Superposition `checkout_sdk.*`)
   session/  session machine (XState), snapshot store (Zustand), engine
   telemetry/ catalog, redaction, logger
-packages/wire/ generated backend types, backend.json pin, contract-manifest.json
+packages/wire/ private: checks api/wire against the pinned backend spec (doc 28 §3.1)
 scripts/    contract-manifest.js
 tooling/    shared tsconfig, ESLint and Vite presets
 ```

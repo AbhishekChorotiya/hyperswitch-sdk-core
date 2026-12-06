@@ -10,7 +10,7 @@ export type { Credential, CredentialInput } from "./credential.js";
 export { ApiTransportError, createApiClient } from "./http/api-client.js";
 export type { ApiCall, ApiClient, ApiResponse, Interceptor } from "./http/api-client.js";
 export { ENDPOINTS } from "./http/endpoints.js";
-export type { EndpointId, EndpointSpec } from "./http/endpoints.js";
+export type { EndpointId, EndpointSpec, EndpointsNotInSpec } from "./http/endpoints.js";
 export {
   authorization,
   capabilityProbe,
@@ -28,3 +28,5 @@ export type { ContractIssue, ContractReporter } from "./readers/tolerant.js";
 export { composeRequest, RequestConflictError } from "./requests/compose-request.js";
 export type { DeepPartial, RequestContributor } from "./requests/compose-request.js";
 export { CONTRACT } from "./contract.js";
+// For the spec check in `@hyperswitch/wire` only; nothing outside `src/api` reads wire types.
+export type * from "./wire/index.js";

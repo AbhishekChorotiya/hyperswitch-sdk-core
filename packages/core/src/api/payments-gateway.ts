@@ -6,7 +6,7 @@ import { createCapabilityRegistry } from "./capabilities.js";
 import type { CapabilityName, CapabilityRegistry } from "./capabilities.js";
 import type { Credential } from "./credential.js";
 import { ApiTransportError, createApiClient } from "./http/api-client.js";
-import type { ApiResponse, Interceptor } from "./http/api-client.js";
+import type { ApiResponse } from "./http/api-client.js";
 import {
   authorization,
   capabilityProbe,
@@ -44,9 +44,7 @@ export interface PaymentsGatewayConfig {
   readonly messages: ErrorMessages;
   readonly reportContract: ContractReporter;
   /** A capability turned out to be missing; the gateway uses its fallback. */
-  readonly onCapabilityMissing?: (name: CapabilityName) => void;
-  /** Extra interceptors, for example telemetry; they run after the standard ones. */
-  readonly interceptors?: readonly Interceptor[];
+  readonly onCapabilityMissing: (name: CapabilityName, backendVersion: string | undefined) => void;
 }
 
 /** v1 gateway over the client endpoints (doc 10 §3). */
@@ -58,13 +56,12 @@ export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway 
     http: ports.http,
     // Order: retry wraps timeout, so every attempt gets its own timeout and request id.
     interceptors: [
-      capabilityProbe(capabilities, config.onCapabilityMissing ?? (() => undefined)),
+      capabilityProbe(capabilities, config.onCapabilityMissing),
       clientHeaders(config.client),
       authorization(credential, config.publishableKey),
       retry(ports.clock),
       timeout(ports.clock),
       requestId(config.nextId),
-      ...(config.interceptors ?? []),
     ],
   });
 

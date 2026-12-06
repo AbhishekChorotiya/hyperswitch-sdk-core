@@ -13,9 +13,9 @@ export default [
       "no-restricted-imports": [
         "error",
         {
-          paths: [
+          patterns: [
             {
-              name: "@hyperswitch/wire",
+              group: ["**/api/wire", "**/api/wire/*"],
               message: "Only src/api may use wire types; use domain types (doc 28 §2).",
             },
           ],
@@ -23,8 +23,7 @@ export default [
       ],
     },
   },
-  // Layers (doc 02 §5, doc 03 §5). `@hyperswitch/wire` is a package import, limited to src/api
-  // by the rule above.
+  // Layers (doc 02 §5, doc 03 §5). `src/api/wire` is limited to src/api by the rule above.
   boundaries({
     rootPath: import.meta.dirname,
     elements: {

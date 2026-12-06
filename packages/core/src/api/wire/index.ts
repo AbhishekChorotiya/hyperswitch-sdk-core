@@ -1,0 +1,14 @@
+// Hand-written backend wire types (`snake_case`, suffix `Wire`): the fields the SDK reads and
+// sends (doc 28 §3). Only `src/api` uses them. `@hyperswitch/wire` checks them against the
+// pinned backend OpenAPI spec.
+export type {
+  ClientPaymentMethodsListNotInSpec,
+  ClientPaymentMethodsListWire,
+  PaymentMethodListIntentDataWire,
+  ResponsePaymentMethodsEnabledForClientWire,
+} from "./client-payment-methods-list.js";
+export type {
+  ErrorResponseNotInSpec,
+  ErrorDetailsWire,
+  ErrorResponseWire,
+} from "./error-response.js";

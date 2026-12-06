@@ -1,2 +1,2 @@
-# Generated from the backend OpenAPI spec; collapse in diffs and keep out of language stats.
+# Generated from the backend OpenAPI spec (used only by the wire checks); collapse in diffs and keep out of language stats.
 packages/wire/src/generated/** linguist-generated=true -diff

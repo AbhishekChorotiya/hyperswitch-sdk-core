@@ -26,8 +26,8 @@ export interface CapabilityDefinition {
 export type CapabilityName = "clientPaymentMethodList" | "resolvedSdkConfig";
 
 /**
- * Every capability, by name. A new one is one entry; `satisfies` makes each entry complete.
- * Remove an entry (and its variant) once the oldest supported backend has it (doc 28 §5).
+ * Every capability, by name. Remove an entry (and its variant) once the oldest supported backend
+ * has it (doc 28 §5).
  */
 export const CAPABILITIES: Readonly<Record<CapabilityName, CapabilityDefinition>> = {
   /** `GET /payments/{id}/client` (E1). Older backends only have the account-level list. */
@@ -54,33 +54,27 @@ export const CAPABILITIES: Readonly<Record<CapabilityName, CapabilityDefinition>
 /** Capabilities of the backend this session talks to. */
 export interface CapabilityRegistry {
   has(name: CapabilityName): boolean;
-  /** Feeds a response; returns the capabilities whose value changed. */
+  /** Feeds a response; returns the capabilities it proved missing for the first time. */
   observe(probe: ResponseProbe): readonly CapabilityName[];
-  /** `x-hyperswitch-version` from the last response that sent it. */
-  readonly backendVersion: string | undefined;
 }
 
 /** Creates the registry for one session (one backend). */
 export function createCapabilityRegistry(): CapabilityRegistry {
   const known = new Map<CapabilityName, boolean>();
-  let backendVersion: string | undefined;
   const names = Object.keys(CAPABILITIES) as CapabilityName[];
+  const has = (name: CapabilityName): boolean => known.get(name) ?? CAPABILITIES[name].assumed;
 
   return {
-    has: (name) => known.get(name) ?? CAPABILITIES[name].assumed,
+    has,
     observe(probe) {
-      backendVersion = probe.headers["x-hyperswitch-version"] ?? backendVersion;
-      const changed: CapabilityName[] = [];
+      const lost: CapabilityName[] = [];
       for (const name of names) {
         const isSupported = CAPABILITIES[name].detect(probe);
-        if (isSupported === undefined || isSupported === known.get(name)) continue;
+        if (isSupported === undefined) continue;
+        if (!isSupported && has(name)) lost.push(name);
         known.set(name, isSupported);
-        changed.push(name);
       }
-      return changed;
-    },
-    get backendVersion() {
-      return backendVersion;
+      return lost;
     },
   };
 }

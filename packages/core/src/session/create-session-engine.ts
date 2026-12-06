@@ -13,7 +13,7 @@ import type { SessionState } from "../public/payment-session.js";
 import type { Logger } from "../telemetry/logger.js";
 import { safe } from "../telemetry/safe-string.js";
 import { startSessionMachine } from "./session-machine.js";
-import type { LoadFailure, SessionActor, SessionMachineState } from "./session-machine.js";
+import type { SessionMachineState } from "./session-machine.js";
 import type { SessionSnapshot } from "./snapshot.js";
 import { createSnapshotStore } from "./snapshot-store.js";
 import type { ReadableStore } from "./snapshot-store.js";
@@ -45,14 +45,6 @@ export interface SessionEngine {
   readonly snapshot: ReadableStore<SessionSnapshot>;
   destroy(): void;
 }
-
-/** Machine states that are public session states; the rest are internal (doc 25 §6). */
-const PUBLIC_STATES: Readonly<Partial<Record<SessionMachineState, SessionState>>> = {
-  ready: "ready",
-  completed: "completed",
-  expired: "expired",
-  destroyed: "destroyed",
-};
 
 /**
  * Creates the engine for one session and loads it (E1). Resolves once the session is usable.
@@ -87,13 +79,14 @@ export async function createSessionEngine(
     reportContract: (issue) => {
       reportContractIssue(logger, issue);
     },
-    onCapabilityMissing: (name) => {
-      const version = gateway.capabilities.backendVersion;
+    onCapabilityMissing: (name, backendVersion) => {
       logger.log(
         "contract.capability_fallback",
         {
           name: safe(name),
-          ...(version !== undefined && { "hyperswitch.backend.version": safe(version) }),
+          ...(backendVersion !== undefined && {
+            "hyperswitch.backend.version": safe(backendVersion),
+          }),
         },
         "WARN",
       );
@@ -101,33 +94,22 @@ export async function createSessionEngine(
   });
 
   const actor = startSessionMachine(
-    {
-      async loadPaymentMethodList() {
-        const loaded = await gateway.loadPaymentMethodList(signal ? { signal } : {});
-        if (loaded.ok) return loaded;
-        const failure = loaded.error;
-        // E1 never answers IR_14; if it did, the response is unexpected.
-        if (failure.kind === "reconcile")
-          return err<LoadFailure>({ kind: "error", error: unexpected() });
-        if (failure.kind === "error" && failure.error.code === "session_expired") {
-          return err<LoadFailure>({ kind: "expired" });
-        }
-        return err<LoadFailure>(failure);
-      },
-    },
-    { clock: ports.clock },
+    () => gateway.loadPaymentMethodList(signal ? { signal } : {}),
+    ports.clock,
   );
-  const loaded = await settled(actor);
+  const loaded = await actor.settled;
 
   if (loaded.state === "failed") {
     actor.stop();
-    if (loaded.failure?.kind === "integration") throw loaded.failure.error;
-    return err(loaded.failure?.error ?? unexpected());
+    const failure = loaded.failure;
+    if (failure?.kind === "integration") throw failure.error;
+    // E1 never answers IR_14 (`reconcile`); if it did, the response is unexpected.
+    return err(failure?.kind === "error" ? failure.error : unexpected());
   }
 
   const store = createSnapshotStore({
     id: credential.paymentId,
-    state: PUBLIC_STATES[loaded.state] ?? "ready",
+    state: publicState(loaded.state),
     // An expired session still resolves; it has nothing to show (doc 07 §5.2).
     payment: loaded.list?.payment ?? {
       id: credential.paymentId,
@@ -151,8 +133,8 @@ export async function createSessionEngine(
   // Machine → store: readers never reach into the actor (doc 06 §3).
   actor.subscribe(({ state }) => {
     const previous = store.readable.getState();
-    const next = PUBLIC_STATES[state];
-    if (next === undefined || next === previous.state) return;
+    const next = publicState(state);
+    if (next === previous.state) return;
     if (next === "expired") logger.log("session.expired", { reason: "timer" }, "WARN");
     logger.log("session.state.changed", {
       "hyperswitch.session.from": safe(previous.state),
@@ -169,20 +151,9 @@ export async function createSessionEngine(
   });
 }
 
-/** Resolves with the first snapshot after `loading`. */
-function settled(actor: SessionActor): Promise<ReturnType<SessionActor["getSnapshot"]>> {
-  return new Promise((resolve) => {
-    const current = actor.getSnapshot();
-    if (current.state !== "loading") {
-      resolve(current);
-      return;
-    }
-    const unsubscribe = actor.subscribe((snapshot) => {
-      if (snapshot.state === "loading") return;
-      unsubscribe();
-      resolve(snapshot);
-    });
-  });
+/** `loading` and `failed` are never observed after `settled`; treat them as `ready` for typing. */
+function publicState(state: SessionMachineState): SessionState {
+  return state === "loading" || state === "failed" ? "ready" : state;
 }
 
 function unexpected(): HyperError {
