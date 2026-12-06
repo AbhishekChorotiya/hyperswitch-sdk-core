@@ -67,6 +67,16 @@
         "default": "./dist/api/index.cjs"
       }
     },
+    "./domain": {
+      "import": {
+        "types": "./dist/domain/index.d.ts",
+        "default": "./dist/domain/index.js"
+      },
+      "require": {
+        "types": "./dist/domain/index.d.cts",
+        "default": "./dist/domain/index.cjs"
+      }
+    },
     "./session": {
       "import": {
         "types": "./dist/session/index.d.ts",
@@ -86,7 +96,9 @@
     "check:package": "publint --strict && attw --pack --profile node16"
   },
   "dependencies": {
-    "uuid": "catalog:"
+    "uuid": "catalog:",
+    "@hyperswitch/wire": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

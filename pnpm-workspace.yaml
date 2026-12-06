@@ -16,6 +16,7 @@ catalog:
   globals: ^17.15.0
   knip: ^6.50.0
   lefthook: ^2.2.4
+  openapi-typescript: ^7.13.0
   prettier: ^3.10.2
   publint: ^0.3.25
   turbo: ^2.11.0
@@ -24,6 +25,7 @@ catalog:
   typescript-eslint: ^8.74.0
   uuid: ^14.0.3
   vite: ^8.4.1
+  zod: ^4.6.7
 
 catalogMode: strict
 
@@ -34,3 +36,8 @@ strictDepBuilds: true
 trustPolicy: no-downgrade
 allowBuilds:
   lefthook: true
+
+# openapi-typescript 7 declares `typescript ^5` but works with TS 6 (checked by `generate`).
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: "6"

@@ -1,0 +1,73 @@
+name: wire-sync
+
+# Regenerates @hyperswitch/wire from the latest backend release and opens a PR (doc 28 §7).
+# Typecheck failures in that PR list every SDK file that must change.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Backend tag (default = latest juspay/hyperswitch release)
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: wire-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Resolve backend tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${INPUT_TAG:-$(gh release view --repo juspay/hyperswitch --json tagName --jq .tagName)}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - run: pnpm --filter @hyperswitch/wire generate "${{ steps.tag.outputs.tag }}"
+      - run: pnpm exec prettier --write packages/wire/backend.json
+      - name: Typecheck against the new types
+        id: typecheck
+        continue-on-error: true
+        run: pnpm exec turbo run typecheck 2>&1 | tee typecheck.log
+      - name: Write PR body
+        run: |
+          {
+            echo "Regenerated \`@hyperswitch/wire\` from \`juspay/hyperswitch@${{ steps.tag.outputs.tag }}\`."
+            echo
+            if [ "${{ steps.typecheck.outcome }}" = "success" ]; then
+              echo "Typecheck passes: no SDK code reads a changed field."
+            else
+              echo "**Typecheck fails.** These SDK files must change (doc 28 §8):"
+              echo
+              echo '```'
+              grep -E "error TS" typecheck.log | head -50
+              echo '```'
+            fi
+          } > pr-body.md
+          rm typecheck.log
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: wire-sync
+          delete-branch: true
+          add-paths: packages/wire
+          commit-message: "chore(wire): sync to backend ${{ steps.tag.outputs.tag }}"
+          title: "chore(wire): sync to backend ${{ steps.tag.outputs.tag }}"
+          body-path: pr-body.md
+          labels: wire-sync

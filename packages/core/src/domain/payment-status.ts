@@ -1,0 +1,64 @@
+/** Backend `IntentStatus` values this SDK knows (`common_enums/src/enums.rs`). */
+export const PAYMENT_STATUSES = [
+  "succeeded",
+  "failed",
+  "cancelled",
+  "cancelled_post_capture",
+  "processing",
+  "requires_customer_action",
+  "requires_merchant_action",
+  "requires_payment_method",
+  "requires_confirmation",
+  "requires_capture",
+  "partially_captured",
+  "partially_captured_and_capturable",
+  "partially_authorized_and_requires_capture",
+  "partially_captured_and_processing",
+  "conflicted",
+  "expired",
+  "review",
+] as const;
+
+/** Status of a payment, as the backend reports it. */
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+/** What a status means for the SDK's flows (doc 10 §6). */
+export type PaymentStatusClass =
+  "succeeded" | "pending" | "action_required" | "failed" | "closed" | "unconfirmed";
+
+const STATUS_CLASSES: Readonly<Record<PaymentStatus, PaymentStatusClass>> = {
+  succeeded: "succeeded",
+  requires_capture: "succeeded",
+  partially_captured: "succeeded",
+  partially_captured_and_capturable: "succeeded",
+  partially_authorized_and_requires_capture: "succeeded",
+  processing: "pending",
+  partially_captured_and_processing: "pending",
+  requires_merchant_action: "pending",
+  review: "pending",
+  requires_customer_action: "action_required",
+  requires_payment_method: "failed",
+  failed: "failed",
+  cancelled: "closed",
+  cancelled_post_capture: "closed",
+  expired: "closed",
+  conflicted: "closed",
+  requires_confirmation: "unconfirmed",
+};
+
+export function classifyPaymentStatus(status: PaymentStatus): PaymentStatusClass {
+  return STATUS_CLASSES[status];
+}
+
+/**
+ * True when the payment can no longer be paid in this session. `requires_payment_method` is
+ * open: the customer can try again after a failed attempt.
+ */
+export function isTerminalPaymentStatus(status: PaymentStatus): boolean {
+  const statusClass = STATUS_CLASSES[status];
+  return (
+    statusClass === "succeeded" ||
+    statusClass === "closed" ||
+    (statusClass === "failed" && status === "failed")
+  );
+}

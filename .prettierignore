@@ -4,3 +4,4 @@ coverage/
 .turbo/
 .changeset/*.md
 CHANGELOG.md
+packages/wire/src/generated/
