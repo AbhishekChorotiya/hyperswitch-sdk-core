@@ -87,6 +87,16 @@
         "default": "./dist/session/index.cjs"
       }
     },
+    "./telemetry": {
+      "import": {
+        "types": "./dist/telemetry/index.d.ts",
+        "default": "./dist/telemetry/index.js"
+      },
+      "require": {
+        "types": "./dist/telemetry/index.d.cts",
+        "default": "./dist/telemetry/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
