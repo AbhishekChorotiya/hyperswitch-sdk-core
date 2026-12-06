@@ -61,7 +61,7 @@
   },
   "scripts": {
     "build": "vite build && tsc -b && emit-cjs-types",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit --composite false",
     "lint": "eslint .",
     "check:package": "publint --strict && attw --pack --profile node16"
   },

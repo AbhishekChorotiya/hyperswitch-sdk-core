@@ -2,3 +2,4 @@
 export type { HyperErrorCode, HyperErrorType, IntegrationErrorCode } from "../errors/codes.js";
 export type { HyperError } from "../errors/hyper-error.js";
 export { IntegrationError } from "../errors/integration-error.js";
+export type { Hyper, HyperFactory, HyperOptions } from "./hyper.js";
