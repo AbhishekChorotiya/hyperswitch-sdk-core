@@ -1,6 +1,7 @@
 import { retry as retryAsync, timeoutSignal, TimeoutError } from "../../lib/async.js";
 import type { Backoff } from "../../lib/async.js";
 import type { ClockPort } from "../../ports/clock.js";
+import type { CapabilityName, CapabilityRegistry } from "../capabilities.js";
 import type { Credential } from "../credential.js";
 import { ApiTransportError } from "./api-client.js";
 import type { ApiCall, ApiResponse, Interceptor } from "./api-client.js";
@@ -115,4 +116,25 @@ class RetryableStatus extends Error {
   constructor(readonly response: ApiResponse) {
     super(`HTTP ${response.status}`);
   }
+}
+
+/**
+ * Shows every final response to the capability registry (doc 28 §5) and reports capabilities
+ * that turned out to be missing. Runs outermost, so it sees responses after retries.
+ */
+export function capabilityProbe(
+  registry: CapabilityRegistry,
+  onMissing: (name: CapabilityName) => void,
+): Interceptor {
+  return async (call, next) => {
+    const response = await next(call);
+    const changed = registry.observe({
+      endpointId: call.endpointId,
+      status: response.status,
+      headers: response.headers,
+      body: response.body,
+    });
+    for (const name of changed) if (!registry.has(name)) onMissing(name);
+    return response;
+  };
 }

@@ -11,6 +11,7 @@ Conventions for contributors and AI assistants. The design lives in
 | `pnpm build`     | Build every package (Vite for JS, `tsc -b` for `.d.ts`)                  |
 | `pnpm check`     | Typecheck, lint, tests and package checks (publint, Are The Types Wrong) |
 | `pnpm format`    | Prettier                                                                 |
+| `pnpm contract`  | Regenerate `packages/wire/contract-manifest.json` after `pnpm build`     |
 | `pnpm changeset` | Describe a change for the changelog and version bump                     |
 
 ## Rules
@@ -29,7 +30,14 @@ Conventions for contributors and AI assistants. The design lives in
 packages/core/src/
   public/   merchant-facing types (re-exported by @hyperswitch/hyper-js)
   errors/   HyperError, IntegrationError, codes
-  ports/    platform interfaces (clock, random, storage, visibility, …)
+  ports/    platform interfaces (clock, random, storage, visibility, device, …)
+  providers/ capability providers (secure input, next-action presenter, wallets)
   lib/      result, async (sleep, timeout, retry, poll), ids
+  api/      HTTP client, readers, gateway, capabilities, contract (only place importing wire)
+  flags/    remote flag registry (Superposition `checkout_sdk.*`)
+  session/  session machine (XState), snapshot store (Zustand), engine
+  telemetry/ catalog, redaction, logger
+packages/wire/ generated backend types, backend.json pin, contract-manifest.json
+scripts/    contract-manifest.js
 tooling/    shared tsconfig, ESLint and Vite presets
 ```

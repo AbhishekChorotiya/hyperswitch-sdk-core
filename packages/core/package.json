@@ -97,6 +97,26 @@
         "default": "./dist/telemetry/index.cjs"
       }
     },
+    "./flags": {
+      "import": {
+        "types": "./dist/flags/index.d.ts",
+        "default": "./dist/flags/index.js"
+      },
+      "require": {
+        "types": "./dist/flags/index.d.cts",
+        "default": "./dist/flags/index.cjs"
+      }
+    },
+    "./providers": {
+      "import": {
+        "types": "./dist/providers/index.d.ts",
+        "default": "./dist/providers/index.js"
+      },
+      "require": {
+        "types": "./dist/providers/index.d.cts",
+        "default": "./dist/providers/index.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -106,9 +126,11 @@
     "check:package": "publint --strict && attw --pack --profile node16"
   },
   "dependencies": {
-    "uuid": "catalog:",
     "@hyperswitch/wire": "workspace:*",
-    "zod": "catalog:"
+    "uuid": "catalog:",
+    "xstate": "catalog:",
+    "zod": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

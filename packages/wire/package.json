@@ -15,7 +15,8 @@
   },
   "files": [
     "dist",
-    "backend.json"
+    "backend.json",
+    "contract-manifest.json"
   ],
   "exports": {
     ".": {
@@ -29,6 +30,7 @@
       }
     },
     "./backend.json": "./backend.json",
+    "./contract-manifest.json": "./contract-manifest.json",
     "./package.json": "./package.json"
   },
   "scripts": {

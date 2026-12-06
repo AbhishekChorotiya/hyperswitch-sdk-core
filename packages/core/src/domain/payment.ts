@@ -5,6 +5,7 @@ export type PaymentKind = "payment" | "setup" | "payment-and-save" | "recurring"
 
 /** Read-only payment data from the server (doc 07 §5.2). Public: no prefill, no credential. */
 export interface PaymentSummary {
+  /** Payment id (`pay_…`). */
   readonly id: string;
   /** A status newer than this SDK reads as `processing` (doc 28 §3). */
   readonly status: PaymentStatus;
@@ -12,7 +13,9 @@ export interface PaymentSummary {
   readonly amount: number;
   /** ISO 4217. */
   readonly currency?: string;
+  /** Merchant name from the business profile, for display. */
   readonly merchantName?: string;
+  /** What the customer is doing: paying, saving a method, or both. */
   readonly kind: PaymentKind;
   /** Server default return URL. */
   readonly returnUrl?: string;
@@ -37,6 +40,8 @@ export interface AvailablePaymentMethod {
   readonly cardNetworks?: readonly string[];
   /** Backend bank codes (`ing`, `abn_amro`, …) until bank display names (doc 24). */
   readonly banks?: readonly string[];
+  /** Whether the method can be saved for later: on every connector, some of them, or none. */
   readonly canSave: "yes" | "some-connectors" | "no";
+  /** How the method completes; one method can offer several (doc 07 §5.1). */
   readonly experience: readonly PaymentExperience[];
 }

@@ -5,7 +5,9 @@ import type { HyperErrorCode, HyperErrorType } from "./codes.js";
  * A plain object, safe to serialize and to show to the customer (doc 14 §2).
  */
 export interface HyperError {
+  /** Broad category, for choosing how to react (doc 14 §2). */
   readonly type: HyperErrorType;
+  /** Stable code; switch on it, never on `message`. */
   readonly code: HyperErrorCode;
   /** Localized, customer-safe text. */
   readonly message: string;
@@ -17,5 +19,6 @@ export interface HyperError {
   readonly backendCode?: string;
   /** `X-Request-Id` of the failing call. */
   readonly requestId?: string;
+  /** True when the same action can succeed if tried again. */
   readonly retryable: boolean;
 }

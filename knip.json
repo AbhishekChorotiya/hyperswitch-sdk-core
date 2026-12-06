@@ -4,6 +4,9 @@
     "packages/wire": {
       "entry": ["scripts/*.js"],
       "ignore": ["src/generated/**"]
+    },
+    ".": {
+      "entry": ["scripts/*.js"]
     }
   }
 }

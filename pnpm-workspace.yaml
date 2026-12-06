@@ -10,8 +10,10 @@ catalog:
   "@commitlint/cli": ^21.3.0
   "@commitlint/config-conventional": ^21.3.0
   "@eslint/js": ^10.0.1
+  "@typescript-eslint/utils": ^8.74.0
   eslint: ^10.16.0
   eslint-config-prettier: ^10.1.9
+  eslint-plugin-boundaries: ^7.4.5
   eslint-plugin-unicorn: ^80.0.0
   globals: ^17.15.0
   knip: ^6.50.0
@@ -25,7 +27,9 @@ catalog:
   typescript-eslint: ^8.74.0
   uuid: ^14.0.3
   vite: ^8.4.1
+  xstate: ^5.33.4
   zod: ^4.6.7
+  zustand: ^5.1.0
 
 catalogMode: strict
 

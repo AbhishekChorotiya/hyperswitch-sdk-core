@@ -5,8 +5,11 @@ const BRAND = Symbol.for("hyperswitch.IntegrationError");
 
 /** Mistake in the merchant's integration. Thrown (sync) or rejected (async), never returned (doc 14 §1). */
 export class IntegrationError extends Error {
+  /** Always `IntegrationError`. */
   override readonly name = "IntegrationError";
+  /** Stable code of the integration mistake. */
   readonly code: IntegrationErrorCode;
+  /** Link to the documentation of this code. */
   readonly docsUrl: string;
 
   constructor(code: IntegrationErrorCode, message: string, options?: { cause?: unknown }) {

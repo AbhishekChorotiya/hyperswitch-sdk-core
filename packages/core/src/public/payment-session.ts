@@ -11,6 +11,7 @@ export interface PaymentSessionOptions {
   readonly sdkAuthorization?: string;
   /** Who renders next-action screens such as QR codes. Default `'sdk'`. */
   readonly nextActionUi?: "sdk" | "merchant";
+  /** Aborts loading; `initPaymentSession` then rejects with the abort reason. */
   readonly signal?: AbortSignal;
 }
 
@@ -25,6 +26,7 @@ export interface PaymentSessionOptions {
 export interface PaymentSession {
   /** Payment id. */
   readonly id: string;
+  /** Current lifecycle state. */
   readonly state: SessionState;
   /** Read-only payment data from the server. */
   readonly payment: PaymentSummary;

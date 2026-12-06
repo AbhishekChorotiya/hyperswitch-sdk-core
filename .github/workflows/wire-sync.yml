@@ -42,6 +42,8 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: pnpm --filter @hyperswitch/wire generate "${{ steps.tag.outputs.tag }}"
       - run: pnpm exec prettier --write packages/wire/backend.json
+      # The manifest records the pinned backend tag.
+      - run: pnpm build && pnpm contract
       - name: Typecheck against the new types
         id: typecheck
         continue-on-error: true
