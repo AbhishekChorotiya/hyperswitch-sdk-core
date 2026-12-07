@@ -1,7 +1,8 @@
 {
   "name": "@hyperswitch/core",
   "version": "0.0.0",
-  "description": "Platform-neutral core of the Hyperswitch payment SDKs (web and React Native)",
+  "private": true,
+  "description": "Hyperswitch SDK core: platform-neutral session engine, API contract layer and public types. Used as a git submodule by the web and React Native SDKs.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -140,9 +141,5 @@
     "publint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
-  },
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
   }
 }

@@ -1,18 +1,17 @@
 # AGENTS.md
 
-Conventions for contributors and AI assistants. The design lives in
+Conventions for contributors and AI assistants. This repo is used as a git submodule (`core/`) by the web and React Native SDKs; nothing is published to npm. The design lives in
 [`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs); read the doc for the area you touch before changing it.
 
 ## Commands
 
-| Command          | What it does                                                         |
-| ---------------- | -------------------------------------------------------------------- |
-| `pnpm install`   | Install (Node 26, pnpm 12; both pinned in `package.json`)            |
-| `pnpm build`     | Build every package (Vite for JS, `tsc -b` for `.d.ts`)              |
-| `pnpm check`     | Typecheck, lint, tests, package checks and the backend spec check    |
-| `pnpm format`    | Prettier                                                             |
-| `pnpm contract`  | Regenerate `packages/wire/contract-manifest.json` after `pnpm build` |
-| `pnpm changeset` | Describe a change for the changelog and version bump                 |
+| Command         | What it does                                                         |
+| --------------- | -------------------------------------------------------------------- |
+| `pnpm install`  | Install (Node 26, pnpm 12; both pinned in `package.json`)            |
+| `pnpm build`    | Build every package (Vite for JS, `tsc -b` for `.d.ts`)              |
+| `pnpm check`    | Typecheck, lint, tests, package checks and the backend spec check    |
+| `pnpm format`   | Prettier                                                             |
+| `pnpm contract` | Regenerate `packages/wire/contract-manifest.json` after `pnpm build` |
 
 ## Rules
 

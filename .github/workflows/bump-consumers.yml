@@ -1,0 +1,71 @@
+name: bump-consumers
+
+# After core `main` changes, opens (or updates) a PR in each consumer repo that moves its `core`
+# submodule to this commit. The consumer's CI tests it before anyone merges (doc 29 §3.2).
+#
+# Needs the secret CONSUMERS_TOKEN: a fine-grained token with "Contents" and "Pull requests"
+# read/write on the consumer repos. Without it the job is skipped.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-consumers
+  cancel-in-progress: true
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add the React Native repo here once it uses the submodule.
+        repository: [AbhishekChorotiya/hyperswitch-web-sdk]
+    env:
+      HAS_TOKEN: ${{ secrets.CONSUMERS_TOKEN != '' }}
+    steps:
+      - name: Skip without CONSUMERS_TOKEN
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::CONSUMERS_TOKEN is not set; no submodule bump PR opened."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: ${{ matrix.repository }}
+          token: ${{ secrets.CONSUMERS_TOKEN }}
+          submodules: true
+      - name: Move the core submodule to this commit
+        if: env.HAS_TOKEN == 'true'
+        id: bump
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          git -C core fetch --quiet --depth=100 origin "$SHA"
+          {
+            echo "summary<<EOF"
+            git -C core log --oneline --no-decorate "HEAD..$SHA" 2>/dev/null | head -50 || true
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          git -C core checkout --quiet "$SHA"
+          echo "short=${SHA:0:7}" >> "$GITHUB_OUTPUT"
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        if: env.HAS_TOKEN == 'true'
+        with:
+          token: ${{ secrets.CONSUMERS_TOKEN }}
+          branch: bump-core
+          delete-branch: true
+          add-paths: core
+          commit-message: "chore(core): bump to ${{ steps.bump.outputs.short }}"
+          title: "chore(core): bump to ${{ steps.bump.outputs.short }}"
+          body: |
+            Moves the `core` submodule to ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}.
+
+            ```
+            ${{ steps.bump.outputs.summary }}
+            ```
+          labels: core-bump

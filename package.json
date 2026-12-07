@@ -12,13 +12,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "changeset": "changeset",
     "contract": "node scripts/contract-manifest.js",
     "contract:check": "node scripts/contract-manifest.js --check"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "catalog:",
-    "@changesets/cli": "catalog:",
     "@commitlint/cli": "catalog:",
     "@commitlint/config-conventional": "catalog:",
     "@repo/eslint-config": "workspace:*",

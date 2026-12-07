@@ -1,17 +1,21 @@
 # Hyperswitch SDK Core
 
-Platform-neutral TypeScript packages shared by the [Hyperswitch Web SDK](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk) and the React Native SDK.
+Platform-neutral TypeScript shared by the [Hyperswitch Web SDK](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk) and the React Native SDK.
 
-> **Status:** early development (milestone M0). Not published yet. The design lives in the web SDK repo: [`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs).
+> **Status:** early development (milestone M0). The design lives in the web SDK repo: [`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs).
+
+## How it is used
+
+This repo is a **git submodule** of each SDK (at `core/`). The SDKs build it from source; nothing is published to npm. After every push to `main`, the `bump-consumers` workflow opens a PR in each SDK repo that moves the submodule to the new commit, and that repo's CI tests it.
 
 ## Packages
 
-| Package                   | Contents                                                                                                          | Status                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| `@hyperswitch/core`       | Session engine, domain, backend contract layer, form compiler, next-action resolvers, telemetry. No DOM, no React | Foundations: errors, ports, `Result`, async helpers, ids |
-| `@hyperswitch/core-react` | React hooks over core, for React DOM and React Native                                                             | Planned                                                  |
-| `@hyperswitch/assets`     | Design tokens (W3C DTCG), locales (ICU), ISO 3166-2 subdivisions, icons                                           | Planned                                                  |
-| `@hyperswitch/wire`       | Backend wire types generated from the Hyperswitch OpenAPI specs, plus the contract manifest                       | Planned                                                  |
+| Package                   | Contents                                                                                                          | Status                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `@hyperswitch/core`       | Session engine, domain, backend contract layer, form compiler, next-action resolvers, telemetry. No DOM, no React | M0: engine (E1), contract layer, telemetry, ports |
+| `@hyperswitch/wire`       | Checks core's hand-written wire types against the pinned Hyperswitch OpenAPI spec; contract manifest              | M0                                                |
+| `@hyperswitch/core-react` | React hooks over core, for React DOM and React Native                                                             | Planned                                           |
+| `@hyperswitch/assets`     | Design tokens (W3C DTCG), locales (ICU), ISO 3166-2 subdivisions, icons                                           | Planned                                           |
 
 ## Development
 
