@@ -97,7 +97,7 @@ export async function createSessionEngine(
       const type = loaded.bug instanceof Error ? loaded.bug.name : typeof loaded.bug;
       logger.log("exception", { "exception.type": safe(type) }, "ERROR");
     }
-    // E1 never answers IR_14 (`reconcile`); if it did, the response is unexpected.
+    // A thrown load, or `reconcile` (IR_14, which E1 never answers), is a retryable internal error.
     return err(
       failure?.kind === "error"
         ? failure.error

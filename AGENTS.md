@@ -33,6 +33,7 @@ packages/core/src/
   public/   merchant-facing types (re-exported by @hyperswitch/hyper-js)
   errors/   HyperError, IntegrationError, codes
   ports/    platform interfaces (http, clock, random, device, telemetry transport)
+  domain/   payment summary, payment methods, status classification
   lib/      result, async (sleep, timeout, retry), ids
   api/      HTTP client, wire types, readers, gateway, capabilities, contract
   session/  session machine (XState), snapshot store (Zustand), engine

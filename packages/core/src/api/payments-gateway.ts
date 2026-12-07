@@ -40,7 +40,7 @@ interface PaymentsGatewayConfig {
   readonly nextId: () => string;
   readonly messages: ErrorMessages;
   readonly reportContract: ContractReporter;
-  /** A capability turned out to be missing; the gateway uses its fallback. */
+  /** A response proved a capability missing (reported once per capability). */
   readonly onCapabilityMissing: (name: CapabilityName, backendVersion: string | undefined) => void;
 }
 

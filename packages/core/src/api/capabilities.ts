@@ -21,7 +21,7 @@ interface CapabilityDefinition {
 export type CapabilityName = "clientPaymentMethodList";
 
 /**
- * Every capability, by name. Remove an entry (and its variant) once the oldest supported backend
+ * Every capability, by name. Remove an entry once the oldest supported backend
  * has it (doc 28 §5).
  */
 const CAPABILITIES: Readonly<Record<CapabilityName, CapabilityDefinition>> = {

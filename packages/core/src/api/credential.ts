@@ -61,7 +61,10 @@ function parseSdkAuthorization(token: string, publishableKey: string): Credentia
 
   const tokenPublishableKey = fields.get("publishable_key");
   const clientSecret = fields.get("client_secret");
-  if (!tokenPublishableKey || !clientSecret) throw invalidSdkAuthorization();
+  // `profile_id` is not used yet (v1), but every valid token has it.
+  if (!fields.get("profile_id") || !tokenPublishableKey || !clientSecret) {
+    throw invalidSdkAuthorization();
+  }
   if (tokenPublishableKey !== publishableKey) {
     throw new IntegrationError(
       "credential_key_mismatch",

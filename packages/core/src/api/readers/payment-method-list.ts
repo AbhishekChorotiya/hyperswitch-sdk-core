@@ -95,12 +95,12 @@ function paymentKind(intent: PaymentMethodListIntentDataWire): PaymentKind {
   return isSaving ? "payment-and-save" : "payment";
 }
 
-const CAN_SAVE = {
+const SAVE_SUPPORT = {
   supported: "yes",
   partially_supported: "some-connectors",
   unsupported: "no",
 } as const satisfies Record<string, AvailablePaymentMethod["saveSupport"]>;
-const CAN_SAVE_VALUES = Object.keys(CAN_SAVE) as (keyof typeof CAN_SAVE)[];
+const SAVE_SUPPORT_VALUES = Object.keys(SAVE_SUPPORT) as (keyof typeof SAVE_SUPPORT)[];
 
 // `link_wallet` and `collect_otp` have no SDK flow yet (doc 23); they are left out on purpose.
 const EXPERIENCES = {
@@ -120,7 +120,7 @@ function toAvailableMethod(
   report: ContractReporter,
 ): AvailablePaymentMethod {
   const isCard = method.payment_method === "card";
-  const saveSupport = readEnum(method.customer_acceptance_support, CAN_SAVE_VALUES, {
+  const saveSupport = readEnum(method.customer_acceptance_support, SAVE_SUPPORT_VALUES, {
     location: "payment_methods_enabled.customer_acceptance_support",
     fallback: undefined,
     report,
@@ -137,7 +137,7 @@ function toAvailableMethod(
   return {
     type: isCard ? "card" : method.payment_method_type,
     category: method.payment_method,
-    saveSupport: saveSupport === undefined ? "no" : CAN_SAVE[saveSupport],
+    saveSupport: saveSupport === undefined ? "no" : SAVE_SUPPORT[saveSupport],
     experience,
     ...(method.card_networks && { cardNetworks: method.card_networks }),
     ...(method.bank_names && { banks: method.bank_names }),
