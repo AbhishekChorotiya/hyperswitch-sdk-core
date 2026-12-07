@@ -1,8 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "./library.json",
+  "extends": "./base.json",
   "compilerOptions": {
     // No DOM and no Node types: core must run unchanged on web and React Native (doc 17 §3).
-    "lib": ["es2022"]
-  }
+    "lib": ["es2022"],
+    // Core ships as TypeScript source that each consumer compiles; Node-style resolution keeps
+    // the explicit `.js` import specifiers that every resolver understands.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "noEmit": true
+  },
+  "include": ["${configDir}/src"]
 }

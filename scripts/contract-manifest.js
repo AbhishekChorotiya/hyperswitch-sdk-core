@@ -1,16 +1,20 @@
 #!/usr/bin/env node
-// Writes packages/wire/contract-manifest.json from the built core readers (doc 28 §7).
+// Writes packages/wire/contract-manifest.json from the core readers (doc 28 §7).
 //   node scripts/contract-manifest.js           # write
 //   node scripts/contract-manifest.js --check   # fail when the committed file is stale (CI)
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { format, resolveConfig } from "prettier";
+import { runnerImport } from "vite";
 import * as z from "zod";
 
 const root = resolve(import.meta.dirname, "..");
 const output = resolve(root, "packages/wire/contract-manifest.json");
-const { CONTRACT } = await import(resolve(root, "packages/core/dist/api/contract.js"));
+// Core is TypeScript source; Vite loads it without a build step.
+const {
+  module: { CONTRACT },
+} = await runnerImport(resolve(root, "packages/core/src/api/contract.ts"));
 const backend = JSON.parse(readFileSync(resolve(root, "packages/wire/backend.json"), "utf8"));
 
 const toSchema = (schema) => z.toJSONSchema(schema, { io: "input", unrepresentable: "any" });

@@ -7,13 +7,14 @@ AI assistants: load the `pragmatic-implementation` skill before any coding work.
 
 ## Commands
 
-| Command         | What it does                                                         |
-| --------------- | -------------------------------------------------------------------- |
-| `pnpm install`  | Install (Node 26, pnpm 12; both pinned in `package.json`)            |
-| `pnpm build`    | Build every package (Vite for JS, `tsc -b` for `.d.ts`)              |
-| `pnpm check`    | Typecheck, lint, tests, package checks and the backend spec check    |
-| `pnpm format`   | Prettier                                                             |
-| `pnpm contract` | Regenerate `packages/wire/contract-manifest.json` after `pnpm build` |
+| Command         | What it does                                              |
+| --------------- | --------------------------------------------------------- |
+| `pnpm install`  | Install (Node 26, pnpm 12; both pinned in `package.json`) |
+| `pnpm check`    | Typecheck, lint, tests and the backend spec check         |
+| `pnpm format`   | Prettier                                                  |
+| `pnpm contract` | Regenerate `packages/wire/contract-manifest.json`         |
+
+There is no build: core is TypeScript source that each SDK compiles (doc 29 §3.2).
 
 ## Rules
 

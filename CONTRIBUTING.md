@@ -1,7 +1,7 @@
 # Contributing
 
 1. Install Node 26 and pnpm 12 (or let pnpm download them: both are pinned in `package.json`).
-2. `pnpm install`, then `pnpm build` and `pnpm check`.
+2. `pnpm install`, then `pnpm check`.
 3. Follow [AGENTS.md](./AGENTS.md) and the design docs.
 4. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (checked by a git hook).
 

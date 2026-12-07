@@ -21,7 +21,6 @@ This repo is a **git submodule** of each SDK (at `core/`). The SDKs build it fro
 
 ```sh
 pnpm install
-pnpm build
 pnpm check
 ```
 

@@ -28,10 +28,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm exec eslint .
-      - run: pnpm exec turbo run typecheck lint test check:package --affected
+      - run: pnpm exec turbo run typecheck lint test --affected
       - run: pnpm knip
-      # The manifest is generated from the built readers (doc 28 §7); CI builds them first.
-      - run: pnpm build && pnpm contract:check
+      # The manifest is generated from the readers (doc 28 §7).
+      - run: pnpm contract:check
 
   secrets:
     runs-on: ubuntu-latest
