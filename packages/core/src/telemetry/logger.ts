@@ -1,11 +1,12 @@
-import type { ClockPort } from "../ports/clock.js";
-import type { RandomPort } from "../ports/random.js";
-import type { TelemetrySendOptions, TelemetryTransportPort } from "../ports/telemetry-transport.js";
+import type {
+  ClockPort,
+  RandomPort,
+  TelemetrySendOptions,
+  TelemetryTransportPort,
+} from "../ports/index.js";
 import { createBatcher } from "./batcher.js";
-import { SEVERITY_NUMBERS } from "./catalog.js";
-import type { TelemetryEventName, TelemetrySeverity } from "./catalog.js";
-import { toUnixNano } from "./record.js";
-import type { TelemetryResource } from "./record.js";
+import { SEVERITY_NUMBERS, type TelemetryEventName, type TelemetrySeverity } from "./catalog.js";
+import { type TelemetryResource, toUnixNano } from "./record.js";
 import { redactAttributes } from "./redact.js";
 import type { SafeAttributes } from "./safe-string.js";
 

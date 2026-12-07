@@ -1,10 +1,13 @@
-import { retry, timeoutSignal, TimeoutError } from "../../lib/async.js";
-import type { Backoff } from "../../lib/async.js";
-import type { ClockPort } from "../../ports/clock.js";
+import { type Backoff, retry, TimeoutError, timeoutSignal } from "../../lib/index.js";
+import type { ClockPort } from "../../ports/index.js";
 import type { CapabilityName, CapabilityRegistry } from "../capabilities.js";
 import type { Credential } from "../credential.js";
-import { ApiTransportError } from "./api-client.js";
-import type { ApiCall, ApiResponse, Interceptor } from "./api-client.js";
+import {
+  type ApiCall,
+  type ApiResponse,
+  ApiTransportError,
+  type Interceptor,
+} from "./api-client.js";
 
 // One interceptor per HTTP concern (doc 28 §6.3). Header spellings match `router/src/lib.rs`.
 

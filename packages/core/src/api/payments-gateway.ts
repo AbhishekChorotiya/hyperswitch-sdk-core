@@ -1,13 +1,10 @@
-import { err, ok } from "../lib/result.js";
-import type { Result } from "../lib/result.js";
-import type { ClockPort } from "../ports/clock.js";
-import type { HttpPort } from "../ports/http.js";
-import { createCapabilityRegistry } from "./capabilities.js";
-import type { CapabilityName } from "./capabilities.js";
+import { err, ok, type Result } from "../lib/index.js";
+import type { ClockPort, HttpPort } from "../ports/index.js";
+import { type CapabilityName, createCapabilityRegistry } from "./capabilities.js";
 import type { Credential } from "./credential.js";
-import { ApiTransportError, createApiClient } from "./http/api-client.js";
-import type { ApiResponse } from "./http/api-client.js";
+import { type ApiResponse, ApiTransportError, createApiClient } from "./http/api-client.js";
 import {
+  type ClientInfo,
   withAuthorization,
   withCapabilityProbe,
   withClientHeaders,
@@ -15,11 +12,13 @@ import {
   withRetry,
   withTimeout,
 } from "./http/interceptors.js";
-import type { ClientInfo } from "./http/interceptors.js";
-import { mapApiFailure, toHyperError } from "./map-api-failure.js";
-import type { ApiFailure, ErrorMessages } from "./map-api-failure.js";
-import { readPaymentMethodList } from "./readers/payment-method-list.js";
-import type { PaymentMethodList } from "./readers/payment-method-list.js";
+import {
+  type ApiFailure,
+  type ErrorMessages,
+  mapApiFailure,
+  toHyperError,
+} from "./map-api-failure.js";
+import { type PaymentMethodList, readPaymentMethodList } from "./readers/payment-method-list.js";
 import type { ContractReporter } from "./readers/tolerant.js";
 
 /**

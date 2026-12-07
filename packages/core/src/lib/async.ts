@@ -1,4 +1,4 @@
-import type { ClockPort } from "../ports/clock.js";
+import type { ClockPort } from "../ports/index.js";
 
 /**
  * Exponential schedule: attempt `n` (from 0) waits `initialMs * factor ** n` before the next one.

@@ -3,12 +3,16 @@ export type {
   AvailablePaymentMethod,
   PaymentExperience,
   PaymentKind,
+  PaymentStatus,
   PaymentSummary,
-} from "../domain/payment.js";
-export type { PaymentStatus } from "../domain/payment-status.js";
-export type { HyperErrorCode, HyperErrorType, IntegrationErrorCode } from "../errors/codes.js";
-export type { HyperError } from "../errors/hyper-error.js";
-export { IntegrationError } from "../errors/integration-error.js";
-export { isHyperError } from "../errors/is-hyper-error.js";
+} from "../domain/index.js";
+export {
+  type HyperError,
+  type HyperErrorCode,
+  type HyperErrorType,
+  IntegrationError,
+  type IntegrationErrorCode,
+  isHyperError,
+} from "../errors/index.js";
 export type { Hyper, HyperFactory, HyperOptions } from "./hyper.js";
 export type { PaymentSession, PaymentSessionOptions, SessionState } from "./payment-session.js";

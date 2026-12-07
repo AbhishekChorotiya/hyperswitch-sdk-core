@@ -48,7 +48,7 @@ export default [
         // logger. Type-only, so it adds no runtime dependency from ports to telemetry.
         from: { element: { type: "ports" } },
         allow: {
-          to: { element: { type: "telemetry", fileInternalPath: "record.ts" } },
+          to: { element: { type: "telemetry", fileInternalPath: "index.ts" } },
           dependency: { kind: "type" },
         },
       },

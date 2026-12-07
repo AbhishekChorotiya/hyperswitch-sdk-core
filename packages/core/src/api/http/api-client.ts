@@ -1,6 +1,5 @@
-import type { HttpPort } from "../../ports/http.js";
-import type { EndpointId, EndpointSpec } from "./endpoints.js";
-import { ENDPOINTS } from "./endpoints.js";
+import type { HttpPort } from "../../ports/index.js";
+import { type EndpointId, ENDPOINTS, type EndpointSpec } from "./endpoints.js";
 
 /** One backend call as it moves through the interceptor chain. Interceptors return copies. */
 export interface ApiCall {

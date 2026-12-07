@@ -1,4 +1,4 @@
-import type { AvailablePaymentMethod, PaymentSummary } from "../domain/payment.js";
+import type { AvailablePaymentMethod, PaymentSummary } from "../domain/index.js";
 
 /** Lifecycle state of a session (doc 07 §5.1). */
 export type SessionState = "ready" | "busy" | "completed" | "expired" | "destroyed";

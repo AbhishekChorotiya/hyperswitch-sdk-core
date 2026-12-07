@@ -1,20 +1,19 @@
 import * as z from "zod";
 
-import type {
-  AvailablePaymentMethod,
-  PaymentExperience,
-  PaymentKind,
-  PaymentSummary,
-} from "../../domain/payment.js";
-import { PAYMENT_STATUSES } from "../../domain/payment-status.js";
-import { readTimestamp } from "./timestamp.js";
-import type { ContractReporter } from "./tolerant.js";
-import { issuePath, readEnum } from "./tolerant.js";
+import {
+  type AvailablePaymentMethod,
+  PAYMENT_STATUSES,
+  type PaymentExperience,
+  type PaymentKind,
+  type PaymentSummary,
+} from "../../domain/index.js";
 import type {
   ClientPaymentMethodsListWire,
   PaymentMethodListIntentDataWire,
   ResponsePaymentMethodsEnabledForClientWire,
 } from "../wire/index.js";
+import { readTimestamp } from "./timestamp.js";
+import { type ContractReporter, issuePath, readEnum } from "./tolerant.js";
 
 // E1 `GET /payments/{payment_id}/client` (doc 10 §E1). Reads only the fields the SDK uses;
 // unknown fields are dropped and unknown enum values fall back (doc 28 §3).

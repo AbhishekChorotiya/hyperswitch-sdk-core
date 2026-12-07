@@ -1,2 +1,5 @@
+export { type Backoff, retry, TimeoutError, timeoutSignal } from "./async.js";
+export { decodeBase64Ascii } from "./base64.js";
 export { createIdGenerator } from "./ids.js";
-export type { NoSensitive } from "./sensitive.js";
+export { err, ok, type Result } from "./result.js";
+export { markSensitive, type NoSensitive, type Sensitive } from "./sensitive.js";

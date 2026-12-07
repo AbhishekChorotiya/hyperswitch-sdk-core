@@ -1,7 +1,6 @@
 import type * as z from "zod";
 
-import { ENDPOINTS } from "./http/endpoints.js";
-import type { EndpointId } from "./http/endpoints.js";
+import { type EndpointId, ENDPOINTS } from "./http/endpoints.js";
 import { errorEnvelopeSchema } from "./readers/api-error.js";
 import { paymentMethodListSchema } from "./readers/payment-method-list.js";
 

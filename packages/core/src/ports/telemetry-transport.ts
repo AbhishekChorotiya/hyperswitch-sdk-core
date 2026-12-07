@@ -1,4 +1,4 @@
-import type { TelemetryBatch } from "../telemetry/record.js";
+import type { TelemetryBatch } from "../telemetry/index.js";
 
 export interface TelemetrySendOptions {
   /**

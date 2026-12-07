@@ -1,5 +1,5 @@
-import type { AvailablePaymentMethod, PaymentSummary } from "../domain/payment.js";
-import type { SessionState } from "../public/payment-session.js";
+import type { AvailablePaymentMethod, PaymentSummary } from "../domain/index.js";
+import type { SessionState } from "../public/index.js";
 
 /**
  * Public state of a session, mirrored to the loader on every change (doc 06).

@@ -8,7 +8,7 @@ export type {
   ResponsePaymentMethodsEnabledForClientWire,
 } from "./client-payment-methods-list.js";
 export type {
-  ErrorResponseNotInSpec,
   ErrorDetailsWire,
+  ErrorResponseNotInSpec,
   ErrorResponseWire,
 } from "./error-response.js";

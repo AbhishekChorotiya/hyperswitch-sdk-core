@@ -1,5 +1,4 @@
-import { HYPER_ERROR_TYPES } from "./codes.js";
-import type { HyperErrorCode } from "./codes.js";
+import { HYPER_ERROR_TYPES, type HyperErrorCode } from "./codes.js";
 import type { HyperError } from "./hyper-error.js";
 
 /**

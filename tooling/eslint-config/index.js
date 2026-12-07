@@ -58,7 +58,10 @@ export function createConfig({ tsconfigRootDir }) {
       plugins: { unicorn },
       rules: {
         "@typescript-eslint/naming-convention": namingConvention,
-        "@typescript-eslint/consistent-type-imports": "error",
+        "@typescript-eslint/consistent-type-imports": [
+          "error",
+          { fixStyle: "inline-type-imports" },
+        ],
         "@typescript-eslint/consistent-type-exports": "error",
         "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
         // Abort handling rejects with `signal.reason` (typed unknown), as fetch does.
@@ -139,6 +142,9 @@ const importResolver = fileURLToPath(import.meta.resolve("./import-resolver.js")
  * layers can use it). Package imports (`@hyperswitch/core/*`, `zod`, …) are external and not
  * checked here.
  *
+ * Another element is imported through its barrel (`index.ts`) only; files in the same element
+ * import each other directly.
+ *
  * @param {{
  *   rootPath: string,
  *   elements: Record<string, string>,
@@ -173,7 +179,7 @@ export function boundaries({ rootPath, elements, rules, policies = [] }) {
           policies: [
             ...Object.entries(rules).map(([from, to]) => ({
               from: { element: { type: from } },
-              allow: { to: { element: { type: [...to] } } },
+              allow: { to: { element: { type: [...to], fileInternalPath: "index.ts" } } },
             })),
             ...policies,
           ],

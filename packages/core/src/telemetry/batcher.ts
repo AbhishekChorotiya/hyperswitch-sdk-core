@@ -1,9 +1,16 @@
-import type { ClockPort, TimerHandle } from "../ports/clock.js";
-import type { TelemetrySendOptions, TelemetryTransportPort } from "../ports/telemetry-transport.js";
-import { SEVERITY_NUMBERS } from "./catalog.js";
-import type { TelemetryEventName } from "./catalog.js";
-import { toUnixNano } from "./record.js";
-import type { TelemetryBatch, TelemetryRecord, TelemetryResource } from "./record.js";
+import type {
+  ClockPort,
+  TelemetrySendOptions,
+  TelemetryTransportPort,
+  TimerHandle,
+} from "../ports/index.js";
+import { SEVERITY_NUMBERS, type TelemetryEventName } from "./catalog.js";
+import {
+  type TelemetryBatch,
+  type TelemetryRecord,
+  type TelemetryResource,
+  toUnixNano,
+} from "./record.js";
 
 const BATCH_SIZE = 20;
 const IDLE_FLUSH_MS = 5000;

@@ -1,7 +1,6 @@
 import { v7 } from "uuid";
 
-import type { ClockPort } from "../ports/clock.js";
-import type { RandomPort } from "../ports/random.js";
+import type { ClockPort, RandomPort } from "../ports/index.js";
 
 /**
  * Creates a uuid v7 generator (used for `X-Request-Id`, flow ids and session ids).

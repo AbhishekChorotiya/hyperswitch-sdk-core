@@ -1,4 +1,4 @@
-import type { Sensitive } from "../lib/sensitive.js";
+import type { Sensitive } from "../lib/index.js";
 import type { TelemetryCatalog, TelemetryEventName } from "./catalog.js";
 import { redactString } from "./redact.js";
 

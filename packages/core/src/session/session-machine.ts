@@ -1,10 +1,9 @@
 import { assign, createActor, fromPromise, setup, waitFor } from "xstate";
 
-import type { ApiFailure } from "../api/map-api-failure.js";
-import type { PaymentMethodList } from "../api/readers/payment-method-list.js";
-import { isTerminalPaymentStatus } from "../domain/payment-status.js";
-import type { Result } from "../lib/result.js";
-import type { ClockPort } from "../ports/clock.js";
+import type { ApiFailure, PaymentMethodList } from "../api/index.js";
+import { isTerminalPaymentStatus } from "../domain/index.js";
+import type { Result } from "../lib/index.js";
+import type { ClockPort } from "../ports/index.js";
 
 /** States of the session lifecycle (doc 25 §6). `loading` and `failed` are internal. */
 export type SessionMachineState =
