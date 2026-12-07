@@ -3,20 +3,21 @@ import type { Result } from "../lib/result.js";
 import type { ClockPort } from "../ports/clock.js";
 import type { HttpPort } from "../ports/http.js";
 import { createCapabilityRegistry } from "./capabilities.js";
-import type { CapabilityName, CapabilityRegistry } from "./capabilities.js";
+import type { CapabilityName } from "./capabilities.js";
 import type { Credential } from "./credential.js";
 import { ApiTransportError, createApiClient } from "./http/api-client.js";
 import type { ApiResponse } from "./http/api-client.js";
 import {
-  authorization,
-  capabilityProbe,
-  clientHeaders,
-  requestId,
-  retry,
-  timeout,
+  withAuthorization,
+  withCapabilityProbe,
+  withClientHeaders,
+  withRequestId,
+  withRetry,
+  withTimeout,
 } from "./http/interceptors.js";
-import { mapApiFailure } from "./map-api-error.js";
-import type { ApiFailure, ErrorMessages } from "./map-api-error.js";
+import type { ClientInfo } from "./http/interceptors.js";
+import { mapApiFailure, toHyperError } from "./map-api-failure.js";
+import type { ApiFailure, ErrorMessages } from "./map-api-failure.js";
 import { readPaymentMethodList } from "./readers/payment-method-list.js";
 import type { PaymentMethodList } from "./readers/payment-method-list.js";
 import type { ContractReporter } from "./readers/tolerant.js";
@@ -25,20 +26,16 @@ import type { ContractReporter } from "./readers/tolerant.js";
  * The backend, as the session engine sees it: domain types in, domain types out (doc 28 §2).
  * A v2 backend is another implementation of this interface.
  */
-export interface PaymentsGateway {
-  /** What this backend supports, learned from its responses (doc 28 §5). */
-  readonly capabilities: CapabilityRegistry;
+interface PaymentsGateway {
   /** E1: payment summary and enabled payment methods. */
-  loadPaymentMethodList(options?: {
-    signal?: AbortSignal;
-  }): Promise<Result<PaymentMethodList, ApiFailure>>;
+  loadPaymentMethodList(): Promise<Result<PaymentMethodList, ApiFailure>>;
 }
 
-export interface PaymentsGatewayConfig {
+interface PaymentsGatewayConfig {
   readonly baseUrl: string;
   readonly publishableKey: string;
   readonly credential: Credential;
-  readonly client: Parameters<typeof clientHeaders>[0];
+  readonly client: ClientInfo;
   readonly ports: { readonly http: HttpPort; readonly clock: ClockPort };
   readonly nextId: () => string;
   readonly messages: ErrorMessages;
@@ -50,18 +47,17 @@ export interface PaymentsGatewayConfig {
 /** v1 gateway over the client endpoints (doc 10 §3). */
 export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway {
   const { credential, ports, messages, reportContract } = config;
-  const capabilities = createCapabilityRegistry();
   const client = createApiClient({
     baseUrl: config.baseUrl,
     http: ports.http,
     // Order: retry wraps timeout, so every attempt gets its own timeout and request id.
     interceptors: [
-      capabilityProbe(capabilities, config.onCapabilityMissing),
-      clientHeaders(config.client),
-      authorization(credential, config.publishableKey),
-      retry(ports.clock),
-      timeout(ports.clock),
-      requestId(config.nextId),
+      withCapabilityProbe(createCapabilityRegistry(), config.onCapabilityMissing),
+      withClientHeaders(config.client),
+      withAuthorization(credential, config.publishableKey),
+      withRetry(ports.clock),
+      withTimeout(ports.clock),
+      withRequestId(config.nextId),
     ],
   });
 
@@ -81,20 +77,19 @@ export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway 
       return err(mapApiFailure(response, messages));
     }
     const value = read(response.body);
-    return value === undefined
-      ? err(mapApiFailure({ ...response, body: undefined, status: 200 }, messages))
-      : ok(value);
+    if (value !== undefined) return ok(value);
+    const { requestId } = response;
+    return err({
+      kind: "error",
+      error: toHyperError("api_unexpected_response", messages, { requestId }),
+    });
   };
 
   return {
-    capabilities,
-    loadPaymentMethodList({ signal } = {}) {
+    loadPaymentMethodList() {
       return call(
         () =>
-          client.send("paymentMethodList", {
-            pathParams: { payment_id: credential.paymentId },
-            ...(signal && { signal }),
-          }),
+          client.send("paymentMethodList", { pathParams: { payment_id: credential.paymentId } }),
         (body) => readPaymentMethodList(body, reportContract),
       );
     },

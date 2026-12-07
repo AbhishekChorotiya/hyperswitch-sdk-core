@@ -41,7 +41,7 @@ export interface AvailablePaymentMethod {
   /** Backend bank codes (`ing`, `abn_amro`, …) until bank display names (doc 24). */
   readonly banks?: readonly string[];
   /** Whether the method can be saved for later: on every connector, some of them, or none. */
-  readonly canSave: "yes" | "some-connectors" | "no";
+  readonly saveSupport: "yes" | "some-connectors" | "no";
   /** How the method completes; one method can offer several (doc 07 §5.1). */
   readonly experience: readonly PaymentExperience[];
 }

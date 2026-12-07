@@ -10,13 +10,13 @@ export interface Backoff {
   readonly maxAttempts: number;
 }
 
-export interface AsyncOptions {
+interface AsyncOptions {
   readonly clock: ClockPort;
   readonly signal?: AbortSignal | undefined;
 }
 
 /** Resolves after `ms`. Rejects with `signal.reason` when the signal aborts. */
-export function sleep(ms: number, { clock, signal }: AsyncOptions): Promise<void> {
+function sleep(ms: number, { clock, signal }: AsyncOptions): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(signal.reason);
@@ -34,26 +34,32 @@ export function sleep(ms: number, { clock, signal }: AsyncOptions): Promise<void
   });
 }
 
-/** Returns a signal that aborts after `ms`, or earlier when `parent` aborts. */
-export function timeoutSignal(ms: number, { clock, signal: parent }: AsyncOptions): AbortSignal {
+/**
+ * Returns a signal that aborts after `ms`, or earlier when `parent` aborts. Call `clear` once the
+ * work is done, so the timer and the listener on `parent` do not outlive it.
+ */
+export function timeoutSignal(
+  ms: number,
+  { clock, signal: parent }: AsyncOptions,
+): { signal: AbortSignal; clear: () => void } {
   const controller = new AbortController();
-  const abort = (reason: unknown): void => {
+  const onParentAbort = (): void => {
+    abort(parent?.reason);
+  };
+  const clear = (): void => {
     clock.clearTimeout(handle);
+    parent?.removeEventListener("abort", onParentAbort);
+  };
+  const abort = (reason: unknown): void => {
+    clear();
     controller.abort(reason);
   };
   const handle = clock.setTimeout(() => {
     abort(new TimeoutError(ms));
   }, ms);
   if (parent?.aborted) abort(parent.reason);
-  else
-    parent?.addEventListener(
-      "abort",
-      () => {
-        abort(parent.reason);
-      },
-      { once: true },
-    );
-  return controller.signal;
+  else parent?.addEventListener("abort", onParentAbort, { once: true });
+  return { signal: controller.signal, clear };
 }
 
 /** Abort reason used by {@link timeoutSignal}. */
@@ -85,25 +91,6 @@ export async function retry<T>(
       if (isLastAttempt || options.signal?.aborted || !shouldRetry(error)) throw error;
       await sleep(delayFor(backoff, attempt), options);
     }
-  }
-}
-
-/**
- * Calls `task` until `isDone` accepts its value or attempts run out, and returns the last value.
- * `task` receives the attempt index, so the final attempt can differ (for example `force_sync`).
- */
-export async function poll<T>(
-  task: (attempt: number) => Promise<T>,
-  options: AsyncOptions & {
-    readonly backoff: Backoff;
-    readonly isDone: (value: T) => boolean;
-  },
-): Promise<T> {
-  const { backoff, isDone } = options;
-  for (let attempt = 0; ; attempt++) {
-    const value = await task(attempt);
-    if (isDone(value) || attempt + 1 >= backoff.maxAttempts) return value;
-    await sleep(delayFor(backoff, attempt), options);
   }
 }
 

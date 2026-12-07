@@ -28,16 +28,6 @@
         "default": "./dist/public/index.cjs"
       }
     },
-    "./errors": {
-      "import": {
-        "types": "./dist/errors/index.d.ts",
-        "default": "./dist/errors/index.js"
-      },
-      "require": {
-        "types": "./dist/errors/index.d.cts",
-        "default": "./dist/errors/index.cjs"
-      }
-    },
     "./ports": {
       "import": {
         "types": "./dist/ports/index.d.ts",
@@ -68,16 +58,6 @@
         "default": "./dist/api/index.cjs"
       }
     },
-    "./domain": {
-      "import": {
-        "types": "./dist/domain/index.d.ts",
-        "default": "./dist/domain/index.js"
-      },
-      "require": {
-        "types": "./dist/domain/index.d.cts",
-        "default": "./dist/domain/index.cjs"
-      }
-    },
     "./session": {
       "import": {
         "types": "./dist/session/index.d.ts",
@@ -96,26 +76,6 @@
       "require": {
         "types": "./dist/telemetry/index.d.cts",
         "default": "./dist/telemetry/index.cjs"
-      }
-    },
-    "./flags": {
-      "import": {
-        "types": "./dist/flags/index.d.ts",
-        "default": "./dist/flags/index.js"
-      },
-      "require": {
-        "types": "./dist/flags/index.d.cts",
-        "default": "./dist/flags/index.cjs"
-      }
-    },
-    "./providers": {
-      "import": {
-        "types": "./dist/providers/index.d.ts",
-        "default": "./dist/providers/index.js"
-      },
-      "require": {
-        "types": "./dist/providers/index.d.cts",
-        "default": "./dist/providers/index.cjs"
       }
     },
     "./package.json": "./package.json"

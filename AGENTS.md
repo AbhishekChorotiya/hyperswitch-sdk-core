@@ -32,11 +32,9 @@ AI assistants: load the `pragmatic-implementation` skill before any coding work.
 packages/core/src/
   public/   merchant-facing types (re-exported by @hyperswitch/hyper-js)
   errors/   HyperError, IntegrationError, codes
-  ports/    platform interfaces (clock, random, storage, visibility, device, …)
-  providers/ capability providers (secure input, next-action presenter, wallets)
-  lib/      result, async (sleep, timeout, retry, poll), ids
+  ports/    platform interfaces (http, clock, random, device, telemetry transport)
+  lib/      result, async (sleep, timeout, retry), ids
   api/      HTTP client, wire types, readers, gateway, capabilities, contract
-  flags/    remote flag registry (Superposition `checkout_sdk.*`)
   session/  session machine (XState), snapshot store (Zustand), engine
   telemetry/ catalog, redaction, logger
 packages/wire/ private: checks api/wire against the pinned backend spec (doc 28 §3.1)

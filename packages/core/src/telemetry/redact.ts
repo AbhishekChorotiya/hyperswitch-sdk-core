@@ -78,7 +78,7 @@ export function redactString(value: string): string {
  *
  * @returns `undefined` for values telemetry cannot carry (`undefined`, functions, symbols, bigints)
  */
-export function redact(value: unknown): TelemetryValue | undefined {
+function redact(value: unknown): TelemetryValue | undefined {
   return redactValue(value, 0, new WeakSet());
 }
 

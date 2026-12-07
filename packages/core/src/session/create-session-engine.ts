@@ -1,8 +1,10 @@
 import { parseCredential } from "../api/credential.js";
 import type { CredentialInput } from "../api/credential.js";
 import { createV1Gateway } from "../api/payments-gateway.js";
+import type { ClientInfo } from "../api/http/interceptors.js";
+import { toHyperError } from "../api/map-api-failure.js";
 import type { ContractIssue } from "../api/readers/tolerant.js";
-import type { HyperError } from "../errors/hyper-error.js";
+import type { HyperErrorCode } from "../errors/codes.js";
 import { ERROR_MESSAGES_EN } from "../errors/messages-en.js";
 import { err, ok } from "../lib/result.js";
 import type { Result } from "../lib/result.js";
@@ -24,11 +26,7 @@ export interface SessionEngineConfig {
   /** API origin for this session: the merchant's `apiBaseUrl` or the key environment's default. */
   readonly apiBaseUrl: string;
   readonly locale: string;
-  readonly client: {
-    readonly version: string;
-    readonly source: "hyperswitch-web" | "hyperswitch-rn";
-    readonly platform: "web" | "ios" | "android";
-  };
+  readonly client: Pick<ClientInfo, "version" | "source" | "platform">;
   readonly ports: {
     readonly http: HttpPort;
     readonly clock: ClockPort;
@@ -58,24 +56,19 @@ export interface SessionEngine {
  */
 export async function createSessionEngine(
   config: SessionEngineConfig,
-  { signal }: { signal?: AbortSignal } = {},
 ): Promise<Result<SessionEngine>> {
   const { ports, logger } = config;
   const credential = parseCredential(config.credential, { publishableKey: config.publishableKey });
   const startedAt = ports.clock.now();
-  const browserName = ports.device.browserName();
+  const messages = (code: HyperErrorCode): string => ERROR_MESSAGES_EN[code];
   const gateway = createV1Gateway({
     baseUrl: config.apiBaseUrl,
     publishableKey: config.publishableKey,
     credential,
-    client: {
-      ...config.client,
-      locale: config.locale,
-      ...(browserName !== undefined && { browserName }),
-    },
+    client: { ...config.client, locale: config.locale, browserName: ports.device.browserName() },
     ports,
     nextId: config.nextId,
-    messages: (code) => ERROR_MESSAGES_EN[code],
+    messages,
     reportContract: (issue) => {
       reportContractIssue(logger, issue);
     },
@@ -93,18 +86,23 @@ export async function createSessionEngine(
     },
   });
 
-  const actor = startSessionMachine(
-    () => gateway.loadPaymentMethodList(signal ? { signal } : {}),
-    ports.clock,
-  );
+  const actor = startSessionMachine(() => gateway.loadPaymentMethodList(), ports.clock);
   const loaded = await actor.settled;
 
   if (loaded.state === "failed") {
-    actor.stop();
     const failure = loaded.failure;
     if (failure?.kind === "integration") throw failure.error;
+    if (failure === undefined) {
+      // SECURITY: only the error class name; the message may contain anything.
+      const type = loaded.bug instanceof Error ? loaded.bug.name : typeof loaded.bug;
+      logger.log("exception", { "exception.type": safe(type) }, "ERROR");
+    }
     // E1 never answers IR_14 (`reconcile`); if it did, the response is unexpected.
-    return err(failure?.kind === "error" ? failure.error : unexpected());
+    return err(
+      failure?.kind === "error"
+        ? failure.error
+        : toHyperError("internal_error", messages, { isRetryable: true }),
+    );
   }
 
   const store = createSnapshotStore({
@@ -154,15 +152,6 @@ export async function createSessionEngine(
 /** `loading` and `failed` are never observed after `settled`; treat them as `ready` for typing. */
 function publicState(state: SessionMachineState): SessionState {
   return state === "loading" || state === "failed" ? "ready" : state;
-}
-
-function unexpected(): HyperError {
-  return {
-    type: "api_error",
-    code: "internal_error",
-    message: ERROR_MESSAGES_EN.internal_error,
-    retryable: true,
-  };
 }
 
 function reportContractIssue(logger: Logger, issue: ContractIssue): void {

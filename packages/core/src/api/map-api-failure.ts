@@ -2,9 +2,10 @@ import type { HyperErrorCode } from "../errors/codes.js";
 import { HYPER_ERROR_TYPES } from "../errors/codes.js";
 import type { HyperError } from "../errors/hyper-error.js";
 import { IntegrationError } from "../errors/integration-error.js";
+import type { IntegrationErrorCode } from "../errors/codes.js";
 import { ApiTransportError } from "./http/api-client.js";
 import type { ApiResponse } from "./http/api-client.js";
-import { readBackendError } from "./readers/api-error.js";
+import { readBackendErrorCode } from "./readers/api-error.js";
 
 /** What a failed call means for the flow (doc 14 §4). */
 export type ApiFailure =
@@ -16,10 +17,20 @@ export type ApiFailure =
 /** Localized, customer-safe text for a code (`error.<code>` in the locale catalog). */
 export type ErrorMessages = (code: HyperErrorCode) => string;
 
-const BY_BACKEND_CODE: Readonly<Record<string, HyperErrorCode | "integration" | "reconcile">> = {
-  IR_01: "integration",
-  IR_09: "integration",
-  HE_02: "integration",
+type Mapping =
+  HyperErrorCode | "reconcile" | { readonly integration: readonly [IntegrationErrorCode, string] };
+
+const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
+  IR_01: {
+    integration: [
+      "invalid_publishable_key",
+      "The publishable key was rejected by the server. Check that it belongs to this environment.",
+    ],
+  },
+  IR_09: {
+    integration: ["invalid_credential", "The client secret does not belong to this payment."],
+  },
+  HE_02: { integration: ["invalid_credential", "The payment for this credential was not found."] },
   IR_04: "internal_error",
   IR_05: "internal_error",
   IR_06: "internal_error",
@@ -30,14 +41,22 @@ const BY_BACKEND_CODE: Readonly<Record<string, HyperErrorCode | "integration" | 
   IR_39: "payment_method_unavailable",
 };
 
-const INTEGRATION_ERRORS = {
-  IR_01: [
-    "invalid_publishable_key",
-    "The publishable key was rejected by the server. Check that it belongs to this environment.",
-  ],
-  IR_09: ["invalid_credential", "The client secret does not belong to this payment."],
-  HE_02: ["invalid_credential", "The payment for this credential was not found."],
-} as const;
+/** Builds a customer-safe {@link HyperError}. */
+export function toHyperError(
+  code: HyperErrorCode,
+  messages: ErrorMessages,
+  extra: { isRetryable?: boolean; backendCode?: string; requestId?: string | undefined } = {},
+): HyperError {
+  const { isRetryable = false, backendCode, requestId } = extra;
+  return {
+    type: HYPER_ERROR_TYPES[code],
+    code,
+    message: messages(code),
+    isRetryable,
+    ...(backendCode !== undefined && { backendCode }),
+    ...(requestId !== undefined && { requestId }),
+  };
+}
 
 /**
  * Maps a non-2xx response, or a transport failure, to what the flow should do (doc 14 §4).
@@ -47,23 +66,10 @@ export function mapApiFailure(
   failure: ApiResponse | ApiTransportError,
   messages: ErrorMessages,
 ): ApiFailure {
-  const hyper = (
-    code: HyperErrorCode,
-    extra: { isRetryable?: boolean; backendCode?: string; requestId?: string | undefined } = {},
-  ): ApiFailure => {
-    const { isRetryable = false, backendCode, requestId } = extra;
-    return {
-      kind: "error",
-      error: {
-        type: HYPER_ERROR_TYPES[code],
-        code,
-        message: messages(code),
-        retryable: isRetryable,
-        ...(backendCode !== undefined && { backendCode }),
-        ...(requestId !== undefined && { requestId }),
-      },
-    };
-  };
+  const hyper = (code: HyperErrorCode, extra?: Parameters<typeof toHyperError>[2]): ApiFailure => ({
+    kind: "error",
+    error: toHyperError(code, messages, extra),
+  });
 
   if (failure instanceof ApiTransportError) {
     return hyper(failure.reason === "timeout" ? "network_timeout" : "network_offline", {
@@ -72,15 +78,14 @@ export function mapApiFailure(
   }
 
   const { status, requestId } = failure;
-  const backend = readBackendError(failure.body);
   if (status >= 500) return hyper("internal_error", { isRetryable: true, requestId });
-  if (!backend) return hyper("api_unexpected_response", { requestId });
+  const code = readBackendErrorCode(failure.body);
+  if (code === undefined) return hyper("api_unexpected_response", { requestId });
 
-  const { code } = backend;
   const mapped = Object.hasOwn(BY_BACKEND_CODE, code) ? BY_BACKEND_CODE[code] : undefined;
   if (mapped === "reconcile") return { kind: "reconcile", backendCode: code };
-  if (mapped === "integration") {
-    const [integrationCode, message] = INTEGRATION_ERRORS[code as keyof typeof INTEGRATION_ERRORS];
+  if (typeof mapped === "object") {
+    const [integrationCode, message] = mapped.integration;
     return { kind: "integration", error: new IntegrationError(integrationCode, message) };
   }
   if (mapped !== undefined) return hyper(mapped, { backendCode: code, requestId });

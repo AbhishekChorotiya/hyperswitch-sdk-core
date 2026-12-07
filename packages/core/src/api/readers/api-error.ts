@@ -2,28 +2,13 @@ import * as z from "zod";
 
 import type { ErrorResponseWire } from "../wire/index.js";
 
-/** Backend error envelope, read tolerantly (doc 10 §7). */
-export interface BackendError {
-  readonly code: string;
-  /** `error.type`, or `error.error_type` for JSON body parse errors. */
-  readonly type: string | undefined;
-  readonly message: string | undefined;
-}
-
 /** Backend error envelope reader schema; also exported into `contract-manifest.json`. */
 export const errorEnvelopeSchema: z.ZodType<ErrorResponseWire> = z.object({
-  error: z.object({
-    code: z.string(),
-    type: z.string().nullish(),
-    error_type: z.string().nullish(),
-    message: z.string().nullish(),
-  }),
+  error: z.object({ code: z.string() }),
 });
 
-/** Returns `undefined` when the body is not a backend error envelope. */
-export function readBackendError(body: unknown): BackendError | undefined {
+/** The backend error code, or `undefined` when the body is not a backend error envelope. */
+export function readBackendErrorCode(body: unknown): string | undefined {
   const parsed = errorEnvelopeSchema.safeParse(body);
-  if (!parsed.success) return undefined;
-  const { code, type, error_type: errorType, message } = parsed.data.error;
-  return { code, type: type ?? errorType ?? undefined, message: message ?? undefined };
+  return parsed.success ? parsed.data.error.code : undefined;
 }

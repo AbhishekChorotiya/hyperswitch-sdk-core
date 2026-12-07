@@ -34,19 +34,13 @@ export default [
       domain: "src/domain",
       api: "src/api",
       telemetry: "src/telemetry",
-      // Capability interfaces (secure input, next-action presenter, wallets) and the remote
-      // flag registry: features built on the lower layers, used by the session.
-      providers: "src/providers",
-      flags: "src/flags",
       session: "src/session",
     },
     rules: {
       ...Object.fromEntries(lowerLayers.map((layer) => [layer, lowerLayers])),
       api: lowerLayers,
       telemetry: ["lib", "ports", "errors"],
-      providers: lowerLayers,
-      flags: lowerLayers,
-      session: [...lowerLayers, "api", "telemetry", "providers", "flags"],
+      session: [...lowerLayers, "api", "telemetry"],
     },
     policies: [
       {

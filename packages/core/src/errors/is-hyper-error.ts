@@ -1,4 +1,5 @@
 import { HYPER_ERROR_TYPES } from "./codes.js";
+import type { HyperErrorCode } from "./codes.js";
 import type { HyperError } from "./hyper-error.js";
 
 /**
@@ -11,7 +12,7 @@ export function isHyperError(value: unknown): value is HyperError {
   return (
     typeof code === "string" &&
     Object.hasOwn(HYPER_ERROR_TYPES, code) &&
-    typeof type === "string" &&
+    type === HYPER_ERROR_TYPES[code as HyperErrorCode] &&
     typeof message === "string"
   );
 }

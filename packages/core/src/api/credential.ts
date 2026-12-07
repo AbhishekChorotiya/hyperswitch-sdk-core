@@ -13,7 +13,6 @@ export type Credential =
   | {
       readonly type: "sdkAuthorization";
       readonly paymentId: string;
-      readonly profileId: string;
       readonly token: Sensitive<string>;
     };
 
@@ -60,10 +59,9 @@ function parseSdkAuthorization(token: string, publishableKey: string): Credentia
     fields.set(part.slice(0, separator).trim(), part.slice(separator + 1).trim());
   }
 
-  const profileId = fields.get("profile_id");
   const tokenPublishableKey = fields.get("publishable_key");
   const clientSecret = fields.get("client_secret");
-  if (!profileId || !tokenPublishableKey || !clientSecret) throw invalidSdkAuthorization();
+  if (!tokenPublishableKey || !clientSecret) throw invalidSdkAuthorization();
   if (tokenPublishableKey !== publishableKey) {
     throw new IntegrationError(
       "credential_key_mismatch",
@@ -74,7 +72,6 @@ function parseSdkAuthorization(token: string, publishableKey: string): Credentia
   return {
     type: "sdkAuthorization",
     paymentId: fields.get("payment_id") ?? paymentIdFromClientSecret(clientSecret),
-    profileId,
     token: markSensitive(token),
   };
 }

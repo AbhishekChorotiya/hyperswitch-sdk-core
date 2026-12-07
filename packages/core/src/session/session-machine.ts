@@ -1,6 +1,6 @@
 import { assign, createActor, fromPromise, setup, waitFor } from "xstate";
 
-import type { ApiFailure } from "../api/map-api-error.js";
+import type { ApiFailure } from "../api/map-api-failure.js";
 import type { PaymentMethodList } from "../api/readers/payment-method-list.js";
 import { isTerminalPaymentStatus } from "../domain/payment-status.js";
 import type { Result } from "../lib/result.js";
@@ -14,8 +14,10 @@ interface SessionMachineSnapshot {
   readonly state: SessionMachineState;
   /** Set once E1 loaded. */
   readonly list: PaymentMethodList | undefined;
-  /** Set in `failed`; `undefined` there means an SDK bug (the load threw). */
+  /** Set in `failed` after an expected failure. */
   readonly failure: ApiFailure | undefined;
+  /** Set in `failed` when the load threw: an SDK bug. */
+  readonly bug: unknown;
 }
 
 /** A running session machine, narrowed to what the engine uses. */
@@ -27,6 +29,10 @@ export interface SessionActor {
 }
 
 type Load = () => Promise<Result<PaymentMethodList, ApiFailure>>;
+
+// `setTimeout` fires at once for delays above 2^31 - 1 ms (about 24.8 days), and the backend
+// allows `session_expiry` up to 3 months. Longer waits re-arm in steps of this size.
+const MAX_TIMER_MS = 2_147_483_647;
 
 const isExpiredFailure = (failure: ApiFailure): boolean =>
   failure.kind === "error" && failure.error.code === "session_expired";
@@ -48,17 +54,22 @@ const machine = setup({
     // The actor's clock (ClockPort) runs the timer; `now` reads the same clock.
     untilExpiry: ({ context }) => {
       const expiresAt = context.list?.payment.expiresAt;
-      return expiresAt === undefined ? 0 : Math.max(0, Date.parse(expiresAt) - context.now());
+      const remaining = expiresAt === undefined ? 0 : Date.parse(expiresAt) - context.now();
+      return Math.min(Math.max(0, remaining), MAX_TIMER_MS);
     },
   },
   guards: {
     isTerminal: ({ context }) =>
       context.list !== undefined && isTerminalPaymentStatus(context.list.payment.status),
     hasExpiry: ({ context }) => context.list?.payment.expiresAt !== undefined,
+    isPastExpiry: ({ context }) => {
+      const expiresAt = context.list?.payment.expiresAt;
+      return expiresAt !== undefined && Date.parse(expiresAt) <= context.now();
+    },
   },
 }).createMachine({
   id: "session",
-  context: ({ input }) => ({ now: input.now, list: undefined, failure: undefined }),
+  context: ({ input }) => ({ now: input.now, list: undefined, failure: undefined, bug: undefined }),
   initial: "loading",
   on: { "session.destroy": ".destroyed" },
   states: {
@@ -85,14 +96,19 @@ const machine = setup({
           },
         ],
         // A thrown load is an SDK bug, not an expected failure.
-        onError: "failed",
+        onError: { target: "failed", actions: assign({ bug: ({ event }) => event.error }) },
       },
     },
     loaded: {
       always: [{ guard: "isTerminal", target: "completed" }, { target: "ready" }],
     },
     ready: {
-      after: { untilExpiry: { guard: "hasExpiry", target: "expired" } },
+      after: {
+        untilExpiry: [
+          { guard: "isPastExpiry", target: "expired" },
+          { guard: "hasExpiry", target: "ready", reenter: true },
+        ],
+      },
     },
     completed: {},
     expired: {},
@@ -115,6 +131,7 @@ export function startSessionMachine(load: Load, clock: ClockPort): SessionActor 
       state: value === "loaded" ? "loading" : value,
       list: context.list,
       failure: context.failure,
+      bug: context.bug,
     };
   };
   actor.start();
@@ -128,6 +145,8 @@ export function startSessionMachine(load: Load, clock: ClockPort): SessionActor 
       });
     },
     stop() {
+      // A final state (`failed`, `destroyed`) has already stopped the actor.
+      if (actor.getSnapshot().status !== "active") return;
       actor.send({ type: "session.destroy" });
       actor.stop();
     },

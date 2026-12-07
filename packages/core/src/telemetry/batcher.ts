@@ -5,13 +5,12 @@ import type { TelemetryEventName } from "./catalog.js";
 import { toUnixNano } from "./record.js";
 import type { TelemetryBatch, TelemetryRecord, TelemetryResource } from "./record.js";
 
-const BUFFER_CAPACITY = 200;
 const BATCH_SIZE = 20;
 const IDLE_FLUSH_MS = 5000;
 const MAX_RECORDS_PER_EVENT = 50;
 const MAX_RECORDS_PER_SESSION = 500;
 
-export interface BatcherOptions {
+interface BatcherOptions {
   readonly clock: ClockPort;
   readonly transport: TelemetryTransportPort;
   /** Sent once with every batch. */
@@ -19,7 +18,7 @@ export interface BatcherOptions {
 }
 
 /** Buffers scrubbed records and sends them in batches (doc 08 §7). */
-export interface Batcher {
+interface Batcher {
   add(record: TelemetryRecord): void;
   /** Sends buffered records now. Pass `isUnloading` when the page or app is going away. */
   flush(options: TelemetrySendOptions): void;
@@ -31,9 +30,8 @@ export interface Batcher {
  * Creates the batcher for one session (doc 08 §7).
  *
  * Flushes at 20 records, after 5 s without a new record, at once for `ERROR`, and on
- * {@link Batcher.flush}. Accepts at most 50 records per event name and 500 per session; the
- * ring buffer keeps the newest 200. Dropped records are counted and reported as one
- * `telemetry.dropped` record in the next batch.
+ * {@link Batcher.flush}. Accepts at most 50 records per event name and 500 per session. Dropped
+ * records are counted and reported as one `telemetry.dropped` record in the next batch.
  */
 export function createBatcher({ clock, transport, resource }: BatcherOptions): Batcher {
   const buffer: TelemetryRecord[] = [];
@@ -81,10 +79,6 @@ export function createBatcher({ clock, transport, resource }: BatcherOptions): B
       acceptedByName.set(record.eventName, count + 1);
       acceptedTotal++;
 
-      if (buffer.length >= BUFFER_CAPACITY) {
-        const oldest = buffer.shift();
-        if (oldest) countDrop(oldest.eventName);
-      }
       buffer.push(record);
 
       if (record.severityNumber >= SEVERITY_NUMBERS.ERROR || buffer.length >= BATCH_SIZE) {

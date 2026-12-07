@@ -9,11 +9,13 @@ import type { TelemetryResource } from "./record.js";
 import { redactAttributes } from "./redact.js";
 import type { SafeAttributes } from "./safe-string.js";
 
-/** Share of `DEBUG` and `INFO` records kept, by event name (from 0 to 1, default 1). */
-export type TelemetrySampleRates = Readonly<Partial<Record<TelemetryEventName, number>>>;
-
-/** Sampling from doc 08 §7: funnel events are kept, `http.client.request` at 25 %. */
-export const DEFAULT_SAMPLE_RATES: TelemetrySampleRates = { "http.client.request": 0.25 };
+/**
+ * Share of `DEBUG` and `INFO` records kept, by event name (from 0 to 1, default 1). From doc 08
+ * §7: funnel events are kept, `http.client.request` at 25 %. `WARN` and `ERROR` are never sampled.
+ */
+const SAMPLE_RATES: Readonly<Partial<Record<TelemetryEventName, number>>> = {
+  "http.client.request": 0.25,
+};
 
 export interface LoggerOptions {
   readonly clock: ClockPort;
@@ -27,8 +29,6 @@ export interface LoggerOptions {
    * (doc 08 §7); the caller decides.
    */
   readonly level: TelemetrySeverity;
-  /** Default {@link DEFAULT_SAMPLE_RATES}. `WARN` and `ERROR` are never sampled. */
-  readonly sampleRates?: TelemetrySampleRates;
   /**
    * Resource attributes sent once per batch: `service.name`, `service.version`,
    * `telemetry.sdk.language`, `hyperswitch.merchant.id`, … (doc 08 §4).
@@ -64,7 +64,6 @@ export interface Logger {
  */
 export function createLogger(options: LoggerOptions): Logger {
   const { clock, random, transport, sessionId, level } = options;
-  const sampleRates = options.sampleRates ?? DEFAULT_SAMPLE_RATES;
   const minimumSeverity = SEVERITY_NUMBERS[level];
   const batcher = createBatcher({
     clock,
@@ -86,7 +85,7 @@ export function createLogger(options: LoggerOptions): Logger {
       if (isDestroyed) return;
       const severityNumber = SEVERITY_NUMBERS[severity];
       if (severityNumber < minimumSeverity) return;
-      if (severityNumber < SEVERITY_NUMBERS.WARN && !isSampledIn(sampleRates[name] ?? 1)) return;
+      if (severityNumber < SEVERITY_NUMBERS.WARN && !isSampledIn(SAMPLE_RATES[name] ?? 1)) return;
       batcher.add({
         timeUnixNano: toUnixNano(clock.now()),
         severityNumber,

@@ -17,7 +17,7 @@ export const SEVERITY_NUMBERS: Readonly<Record<TelemetrySeverity, TelemetrySever
  *
  * @remarks Replace with the public `ElementType` once it is authored in `public/`.
  */
-export type TelemetryElementType =
+type TelemetryElementType =
   | "payment"
   | "expressCheckout"
   | "card"
@@ -120,7 +120,7 @@ export interface TelemetryCatalog {
   "workaround.applied": { name: string };
   /** Enum values only, never data (doc 28 §3). */
   "contract.unknown_value": { location: string; value: string };
-  /** Same fields as the API readers' `ContractIssue` (`endpoint` is the route template). */
+  /** Same fields as the API readers' `ContractIssue` (`endpoint` is the endpoint id). */
   "contract.schema_mismatch": { endpoint: string; path: string };
   "contract.request_conflict": { contributors: string[]; key: string };
   "contract.capability_fallback": { name: string; "hyperswitch.backend.version"?: string };
@@ -128,13 +128,10 @@ export interface TelemetryCatalog {
   "telemetry.dropped": { counts: Record<string, number> };
   exception: {
     "exception.type": string;
-    "exception.message_hash": string;
+    "exception.message_hash"?: string;
     "exception.stacktrace_top"?: string;
   };
 }
 
 /** Name of a catalog event, `<domain>.<object>.<action>` (doc 04 §8). */
 export type TelemetryEventName = keyof TelemetryCatalog;
-
-/** Attributes declared for event `Name`. */
-export type TelemetryEventAttributes<Name extends TelemetryEventName> = TelemetryCatalog[Name];

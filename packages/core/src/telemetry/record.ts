@@ -16,8 +16,6 @@ export interface TelemetryRecord {
   readonly severityNumber: TelemetrySeverityNumber;
   readonly severityText: TelemetrySeverity;
   readonly eventName: TelemetryEventName;
-  readonly traceId?: string;
-  readonly spanId?: string;
   readonly attributes: Readonly<Record<string, TelemetryValue>>;
 }
 

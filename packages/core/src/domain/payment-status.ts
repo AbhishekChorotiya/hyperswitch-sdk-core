@@ -19,7 +19,7 @@ export type PaymentStatus =
   | "review";
 
 /** What a status means for the SDK's flows (doc 10 §6). */
-export type PaymentStatusClass =
+type PaymentStatusClass =
   "succeeded" | "pending" | "action_required" | "failed" | "closed" | "unconfirmed";
 
 const STATUS_CLASSES: Readonly<Record<PaymentStatus, PaymentStatusClass>> = {
@@ -47,19 +47,11 @@ export const PAYMENT_STATUSES: readonly PaymentStatus[] = Object.freeze(
   Object.keys(STATUS_CLASSES) as PaymentStatus[],
 );
 
-export function classifyPaymentStatus(status: PaymentStatus): PaymentStatusClass {
-  return STATUS_CLASSES[status];
-}
-
 /**
  * True when the payment can no longer be paid in this session. `requires_payment_method` is
  * open: the customer can try again after a failed attempt.
  */
 export function isTerminalPaymentStatus(status: PaymentStatus): boolean {
   const statusClass = STATUS_CLASSES[status];
-  return (
-    statusClass === "succeeded" ||
-    statusClass === "closed" ||
-    (statusClass === "failed" && status === "failed")
-  );
+  return status === "failed" || statusClass === "succeeded" || statusClass === "closed";
 }

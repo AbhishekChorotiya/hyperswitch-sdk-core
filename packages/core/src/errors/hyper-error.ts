@@ -20,5 +20,5 @@ export interface HyperError {
   /** `X-Request-Id` of the failing call. */
   readonly requestId?: string;
   /** True when the same action can succeed if tried again. */
-  readonly retryable: boolean;
+  readonly isRetryable: boolean;
 }

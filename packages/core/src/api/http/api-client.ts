@@ -9,8 +9,6 @@ export interface ApiCall {
   readonly pathParams: Readonly<Record<string, string>>;
   readonly query: Readonly<Record<string, string>>;
   readonly headers: Readonly<Record<string, string>>;
-  /** JSON body for POST. */
-  readonly body?: Readonly<Record<string, unknown>>;
   readonly signal?: AbortSignal | undefined;
 }
 
@@ -46,16 +44,13 @@ export type Interceptor = (
   next: (call: ApiCall) => Promise<ApiResponse>,
 ) => Promise<ApiResponse>;
 
-export interface ApiClient {
-  send(
-    endpointId: EndpointId,
-    params: Pick<ApiCall, "pathParams"> & Partial<Pick<ApiCall, "query" | "body" | "signal">>,
-  ): Promise<ApiResponse>;
+interface ApiClient {
+  send(endpointId: EndpointId, params: Pick<ApiCall, "pathParams">): Promise<ApiResponse>;
 }
 
 /**
  * Creates the backend client. Interceptors run in order: the first one sees the call first and
- * the response last.
+ * the response last. Request bodies (POST) arrive with confirm in M1.
  */
 export function createApiClient({
   baseUrl,
@@ -72,8 +67,7 @@ export function createApiClient({
       response = await http.send({
         method: call.endpoint.method === "get" ? "GET" : "POST",
         url: buildUrl(baseUrl, call),
-        headers: call.body ? { "Content-Type": "application/json", ...call.headers } : call.headers,
-        ...(call.body && { body: JSON.stringify(call.body) }),
+        headers: call.headers,
         ...(call.signal && { signal: call.signal }),
       });
     } catch (error) {
@@ -95,15 +89,13 @@ export function createApiClient({
   );
 
   return {
-    send(endpointId, { pathParams, query = {}, body, signal }) {
+    send(endpointId, { pathParams }) {
       return run({
         endpointId,
         endpoint: ENDPOINTS[endpointId],
         pathParams,
-        query,
+        query: {},
         headers: {},
-        ...(body && { body }),
-        ...(signal && { signal }),
       });
     },
   };

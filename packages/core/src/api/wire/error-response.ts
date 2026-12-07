@@ -8,13 +8,7 @@ export interface ErrorResponseWire {
 
 export interface ErrorDetailsWire {
   readonly code: string;
-  /** Sent by every error except JSON body parse errors, which send `error_type`. */
-  readonly type?: string | null | undefined;
-  readonly error_type?: string | null | undefined;
-  readonly message?: string | null | undefined;
 }
 
 /** Fields above that the pinned spec does not list; format as in `ClientPaymentMethodsListNotInSpec`. */
-export type ErrorResponseNotInSpec =
-  // Spec gap: the OpenAPI type only lists `error_type`, real responses use `type`.
-  "error.type";
+export type ErrorResponseNotInSpec = never;

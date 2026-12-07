@@ -12,6 +12,7 @@ import type { ContractReporter } from "./tolerant.js";
 import { issuePath, readEnum } from "./tolerant.js";
 import type {
   ClientPaymentMethodsListWire,
+  PaymentMethodListIntentDataWire,
   ResponsePaymentMethodsEnabledForClientWire,
 } from "../wire/index.js";
 
@@ -84,11 +85,7 @@ export function readPaymentMethodList(
   return { payment, paymentMethods: mergeCardTypes(available) };
 }
 
-function paymentKind(intent: {
-  payment_type?: string | null | undefined;
-  setup_future_usage?: string | null | undefined;
-  mandate_payment?: unknown;
-}): PaymentKind {
+function paymentKind(intent: PaymentMethodListIntentDataWire): PaymentKind {
   if (intent.payment_type === "setup_mandate") return "setup";
   if (intent.payment_type === "recurring_mandate") return "recurring";
   const isSaving =
@@ -102,7 +99,8 @@ const CAN_SAVE = {
   supported: "yes",
   partially_supported: "some-connectors",
   unsupported: "no",
-} as const satisfies Record<string, AvailablePaymentMethod["canSave"]>;
+} as const satisfies Record<string, AvailablePaymentMethod["saveSupport"]>;
+const CAN_SAVE_VALUES = Object.keys(CAN_SAVE) as (keyof typeof CAN_SAVE)[];
 
 // `link_wallet` and `collect_otp` have no SDK flow yet (doc 23); they are left out on purpose.
 const EXPERIENCES = {
@@ -115,19 +113,20 @@ const EXPERIENCES = {
   link_wallet: undefined,
   collect_otp: undefined,
 } as const satisfies Record<string, PaymentExperience | undefined>;
+const EXPERIENCE_VALUES = Object.keys(EXPERIENCES) as (keyof typeof EXPERIENCES)[];
 
 function toAvailableMethod(
   method: ResponsePaymentMethodsEnabledForClientWire,
   report: ContractReporter,
 ): AvailablePaymentMethod {
   const isCard = method.payment_method === "card";
-  const canSave = readEnum(method.customer_acceptance_support, objectKeys(CAN_SAVE), {
+  const saveSupport = readEnum(method.customer_acceptance_support, CAN_SAVE_VALUES, {
     location: "payment_methods_enabled.customer_acceptance_support",
     fallback: undefined,
     report,
   });
   const experience = (method.payment_experience ?? []).flatMap((value) => {
-    const known = readEnum(value, objectKeys(EXPERIENCES), {
+    const known = readEnum(value, EXPERIENCE_VALUES, {
       location: "payment_methods_enabled.payment_experience",
       fallback: undefined,
       report,
@@ -138,7 +137,7 @@ function toAvailableMethod(
   return {
     type: isCard ? "card" : method.payment_method_type,
     category: method.payment_method,
-    canSave: canSave === undefined ? "no" : CAN_SAVE[canSave],
+    saveSupport: saveSupport === undefined ? "no" : CAN_SAVE[saveSupport],
     experience,
     ...(method.card_networks && { cardNetworks: method.card_networks }),
     ...(method.bank_names && { banks: method.bank_names }),
@@ -152,14 +151,14 @@ function mergeCardTypes(methods: readonly AvailablePaymentMethod[]): AvailablePa
   const [first] = cards;
   if (first === undefined) return others;
   const networks = new Set(cards.flatMap((card) => card.cardNetworks ?? []));
-  const canSave = cards.every((card) => card.canSave === "yes")
+  const experience = new Set(cards.flatMap((card) => card.experience));
+  const saveSupport = cards.every((card) => card.saveSupport === "yes")
     ? "yes"
-    : cards.some((card) => card.canSave !== "no")
+    : cards.some((card) => card.saveSupport !== "no")
       ? "some-connectors"
       : "no";
-  return [{ ...first, canSave, cardNetworks: [...networks] }, ...others];
-}
-
-function objectKeys<Key extends string>(record: Readonly<Record<Key, unknown>>): Key[] {
-  return Object.keys(record) as Key[];
+  return [
+    { ...first, saveSupport, experience: [...experience], cardNetworks: [...networks] },
+    ...others,
+  ];
 }

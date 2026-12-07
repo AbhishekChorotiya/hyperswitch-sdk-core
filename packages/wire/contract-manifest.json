@@ -49,8 +49,7 @@
         },
         "required": ["payment_methods_enabled", "intent_data"]
       }
-    },
-    "retrievePayment": { "method": "GET", "path": "/payments/{payment_id}" }
+    }
   },
   "errorEnvelope": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -58,12 +57,7 @@
     "properties": {
       "error": {
         "type": "object",
-        "properties": {
-          "code": { "type": "string" },
-          "type": { "type": ["string", "null"] },
-          "error_type": { "type": ["string", "null"] },
-          "message": { "type": ["string", "null"] }
-        },
+        "properties": { "code": { "type": "string" } },
         "required": ["code"]
       }
     },
