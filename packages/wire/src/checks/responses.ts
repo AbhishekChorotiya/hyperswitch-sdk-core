@@ -3,6 +3,8 @@ import type {
   ClientPaymentMethodsListWire,
   ErrorResponseNotInSpec,
   ErrorResponseWire,
+  PaymentsResponseNotInSpec,
+  PaymentsResponseWire,
 } from "@hyperswitch/core/api";
 
 import type { CheckSchema, Expect } from "../compare.js";
@@ -16,6 +18,18 @@ export type ClientPaymentMethodsListCheck = Expect<
     SpecResponse<"/payments/{payment_id}/client", "get">,
     ClientPaymentMethodsListWire,
     ClientPaymentMethodsListNotInSpec
+  >
+>;
+
+/**
+ * E4 and E5. Checked against E5's `PaymentsResponse`: the backend returns it for confirm too,
+ * and the spec's E4 type (`PaymentsCreateResponseOpenApi`) is a documentation subset of it.
+ */
+export type PaymentsResponseCheck = Expect<
+  CheckSchema<
+    SpecResponse<"/payments/{payment_id}", "get">,
+    PaymentsResponseWire,
+    PaymentsResponseNotInSpec
   >
 >;
 

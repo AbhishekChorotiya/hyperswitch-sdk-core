@@ -51,8 +51,19 @@ export interface ApiClientConfig {
   readonly nextId: () => string;
 }
 
+/** What one call adds: query parameters, a JSON body (POST) and headers. */
+interface CallOptions {
+  readonly query?: Readonly<Record<string, string>>;
+  readonly body?: object;
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
 interface ApiClient {
-  send(endpointId: EndpointId, pathParams: Readonly<Record<string, string>>): Promise<ApiResponse>;
+  send(
+    endpointId: EndpointId,
+    pathParams: Readonly<Record<string, string>>,
+    options?: CallOptions,
+  ): Promise<ApiResponse>;
 }
 
 const RETRY_BACKOFF: Backoff = { initialMs: 300, factor: 2, maxAttempts: 3 };
@@ -61,7 +72,7 @@ const RETRY_BACKOFF: Backoff = { initialMs: 300, factor: 2, maxAttempts: 3 };
  * Creates the backend client. Every attempt sends the client headers, the credential and its
  * own `X-Request-Id`, and has its endpoint's timeout. Idempotent calls (GETs) are retried after
  * a network failure, timeout or 5xx: up to 2 more attempts (doc 10 §8). POSTs are never retried;
- * confirm reconciles through E5 instead. Request bodies (POST) arrive with confirm in M1.
+ * confirm reconciles through E5 instead.
  */
 export function createApiClient({
   baseUrl,
@@ -72,7 +83,8 @@ export function createApiClient({
   nextId,
 }: ApiClientConfig): ApiClient {
   // Header spellings match `router/src/lib.rs`.
-  // SECURITY: the credential goes only into headers or the query (doc 10 §1.2); never into logs.
+  // SECURITY: the credential goes only into headers, the query or the body (doc 10 §1.2); never
+  // into logs.
   const headers: Record<string, string> = {
     "X-Client-Version": client.version,
     "X-Client-Source": client.source,
@@ -83,20 +95,24 @@ export function createApiClient({
       ? { Authorization: revealSensitive(credential.token) }
       : { "api-key": publishableKey }),
   };
-  const query =
+  // `client_secret` goes in the JSON body of a POST and in the query of a GET.
+  const secret =
     credential.type === "clientSecret"
-      ? `?client_secret=${encodeURIComponent(revealSensitive(credential.clientSecret))}`
-      : "";
+      ? { client_secret: revealSensitive(credential.clientSecret) }
+      : undefined;
 
-  const sendOnce = async (endpoint: EndpointSpec, url: string): Promise<ApiResponse> => {
+  const sendOnce = async (
+    endpoint: EndpointSpec,
+    request: { url: string; headers: Record<string, string>; body?: string },
+  ): Promise<ApiResponse> => {
     const requestId = nextId();
     const timeout = timeoutSignal(endpoint.timeoutMs, { clock });
     let response;
     try {
       response = await http.send({
+        ...request,
         method: endpoint.method === "get" ? "GET" : "POST",
-        url,
-        headers: { ...headers, "X-Request-Id": requestId },
+        headers: { ...request.headers, "X-Request-Id": requestId },
         signal: timeout.signal,
       });
     } catch (error) {
@@ -114,13 +130,22 @@ export function createApiClient({
   };
 
   return {
-    send(endpointId, pathParams) {
+    send(endpointId, pathParams, { query, body, headers: callHeaders } = {}) {
       const endpoint = ENDPOINTS[endpointId];
-      const url = buildUrl(baseUrl, endpoint.path, pathParams) + query;
-      if (!endpoint.isIdempotent) return sendOnce(endpoint, url);
+      const isPost = endpoint.method === "post";
+      const request = {
+        url: buildUrl(baseUrl, endpoint.path, pathParams, isPost ? query : { ...query, ...secret }),
+        headers: {
+          ...headers,
+          ...callHeaders,
+          ...(isPost && { "Content-Type": "application/json" }),
+        },
+        ...(isPost && { body: JSON.stringify({ ...body, ...secret }) }),
+      };
+      if (!endpoint.isIdempotent) return sendOnce(endpoint, request);
       return retry(
         async () => {
-          const response = await sendOnce(endpoint, url);
+          const response = await sendOnce(endpoint, request);
           if (response.status >= 500) throw new RetryableStatus(response);
           return response;
         },
@@ -149,13 +174,17 @@ function buildUrl(
   baseUrl: string,
   path: string,
   pathParams: Readonly<Record<string, string>>,
+  query: Readonly<Record<string, string>> = {},
 ): string {
   const filled = path.replace(/\{(\w+)\}/g, (...[, name]: string[]) => {
     const value = name === undefined ? undefined : pathParams[name];
     if (value === undefined) throw new Error(`Missing path parameter ${name}`);
     return encodeURIComponent(value);
   });
-  return `${baseUrl.replace(/\/+$/, "")}${filled}`;
+  const search = Object.entries(query)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join("&");
+  return `${baseUrl.replace(/\/+$/, "")}${filled}${search ? `?${search}` : ""}`;
 }
 
 function parseJson(text: string): unknown {

@@ -12,3 +12,8 @@ export type {
   ErrorResponseNotInSpec,
   ErrorResponseWire,
 } from "./error-response.js";
+export type {
+  PaymentsConfirmRequestWire,
+  PaymentsResponseNotInSpec,
+  PaymentsResponseWire,
+} from "./payments.js";

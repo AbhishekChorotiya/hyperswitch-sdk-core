@@ -17,12 +17,28 @@ export interface EndpointSpec<
  */
 export const ENDPOINTS: {
   readonly paymentMethodList: EndpointSpec<"get", "/payments/{payment_id}/client">;
+  readonly confirmPayment: EndpointSpec<"post", "/payments/{payment_id}/confirm">;
+  readonly retrievePayment: EndpointSpec<"get", "/payments/{payment_id}">;
 } = {
   /** E1 */
   paymentMethodList: {
     method: "get",
     path: "/payments/{payment_id}/client",
     timeoutMs: 10_000,
+    isIdempotent: true,
+  },
+  /** E4 */
+  confirmPayment: {
+    method: "post",
+    path: "/payments/{payment_id}/confirm",
+    timeoutMs: 30_000,
+    isIdempotent: false,
+  },
+  /** E5 */
+  retrievePayment: {
+    method: "get",
+    path: "/payments/{payment_id}",
+    timeoutMs: 15_000,
     isIdempotent: true,
   },
 };

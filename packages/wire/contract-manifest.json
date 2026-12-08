@@ -49,6 +49,40 @@
         },
         "required": ["payment_methods_enabled", "intent_data"]
       }
+    },
+    "confirmPayment": {
+      "method": "POST",
+      "path": "/payments/{payment_id}/confirm",
+      "reads": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "payment_id": { "type": "string" },
+          "status": { "type": "string" },
+          "amount": { "type": "number" },
+          "currency": { "type": "string" },
+          "unified_code": { "type": ["string", "null"] },
+          "unified_message": { "type": ["string", "null"] }
+        },
+        "required": ["payment_id", "status", "amount", "currency"]
+      }
+    },
+    "retrievePayment": {
+      "method": "GET",
+      "path": "/payments/{payment_id}",
+      "reads": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "payment_id": { "type": "string" },
+          "status": { "type": "string" },
+          "amount": { "type": "number" },
+          "currency": { "type": "string" },
+          "unified_code": { "type": ["string", "null"] },
+          "unified_message": { "type": ["string", "null"] }
+        },
+        "required": ["payment_id", "status", "amount", "currency"]
+      }
     }
   },
   "errorEnvelope": {

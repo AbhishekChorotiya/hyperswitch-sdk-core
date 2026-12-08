@@ -32,6 +32,8 @@ export const ERROR_MESSAGES_EN: Readonly<Record<HyperErrorCode, string>> = {
   network_timeout: "The connection timed out. Try again.",
   network_offline: "You appear to be offline. Check your connection and try again.",
   api_unexpected_response: "Something went wrong. Try again.",
+  payment_outcome_unknown:
+    "We could not confirm whether your payment went through. Check your order before you pay again.",
   next_action_loop_exceeded: "Something went wrong. Try again.",
   internal_error: "Something went wrong. Try again.",
 };

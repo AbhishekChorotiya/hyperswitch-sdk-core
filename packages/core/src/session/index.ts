@@ -1,3 +1,4 @@
+export type { ConfirmOptions, ConfirmResult, SecureInputProvider } from "./confirm.js";
 export {
   createSessionEngine,
   type SessionEngine,

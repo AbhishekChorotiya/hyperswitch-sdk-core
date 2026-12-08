@@ -38,6 +38,7 @@ export type HyperErrorCode =
   | "network_timeout"
   | "network_offline"
   | "api_unexpected_response"
+  | "payment_outcome_unknown"
   | "next_action_loop_exceeded"
   | "internal_error";
 
@@ -70,6 +71,7 @@ export const HYPER_ERROR_TYPES: Readonly<Record<HyperErrorCode, HyperErrorType>>
   network_timeout: "network_error",
   network_offline: "network_error",
   api_unexpected_response: "api_error",
+  payment_outcome_unknown: "api_error",
   next_action_loop_exceeded: "api_error",
   internal_error: "api_error",
 };

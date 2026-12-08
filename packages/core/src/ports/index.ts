@@ -1,5 +1,5 @@
 export type { ClockPort, TimerHandle } from "./clock.js";
-export type { DevicePort } from "./device.js";
+export type { BrowserInfo, DevicePort } from "./device.js";
 export type { HttpPort, HttpRequest, HttpResponse } from "./http.js";
 export type { RandomPort } from "./random.js";
 export type { TelemetrySendOptions, TelemetryTransportPort } from "./telemetry-transport.js";

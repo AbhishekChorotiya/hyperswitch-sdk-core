@@ -2,6 +2,7 @@ import type * as z from "zod";
 
 import { type EndpointId, ENDPOINTS } from "./http/endpoints.js";
 import { errorEnvelopeSchema } from "./readers/api-error.js";
+import { paymentSchema } from "./readers/payment.js";
 import { paymentMethodListSchema } from "./readers/payment-method-list.js";
 
 /**
@@ -15,6 +16,10 @@ export const CONTRACT: {
   readonly errorEnvelope: z.ZodType;
 } = {
   endpoints: ENDPOINTS,
-  readers: { paymentMethodList: paymentMethodListSchema },
+  readers: {
+    paymentMethodList: paymentMethodListSchema,
+    confirmPayment: paymentSchema,
+    retrievePayment: paymentSchema,
+  },
   errorEnvelope: errorEnvelopeSchema,
 };

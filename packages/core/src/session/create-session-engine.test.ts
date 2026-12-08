@@ -31,7 +31,17 @@ function engineConfig(respond: (request: HttpRequest) => HttpResponse): {
       },
       // Timers are collected, never fired: nothing in these tests waits on time.
       clock: { now: () => 1_700_000_000_000, setTimeout: () => 0, clearTimeout: () => undefined },
-      device: { browserName: () => "Chrome" },
+      device: {
+        browserName: () => "Chrome",
+        browserInfo: () => ({
+          userAgent: "Chrome",
+          language: "en",
+          colorDepth: 24,
+          screenHeight: 900,
+          screenWidth: 1440,
+          timeZone: 0,
+        }),
+      },
     },
     nextId: () => "req-1",
     logger: noopLogger,

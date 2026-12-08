@@ -39,6 +39,8 @@ const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_08: "session_expired",
   IR_52: "session_expired",
   IR_14: "reconcile",
+  // Confirm on a payment that already moved on (`PreconditionFailed`, payment_confirm.rs).
+  IR_16: "reconcile",
   IR_39: "payment_method_unavailable",
 };
 

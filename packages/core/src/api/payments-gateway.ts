@@ -1,4 +1,5 @@
 import { err, ok, type Result } from "../lib/index.js";
+import { buildCardConfirmRequest, type CardConfirmInput } from "./card-confirm-request.js";
 import {
   type ApiClientConfig,
   type ApiResponse,
@@ -11,6 +12,7 @@ import {
   mapApiFailure,
   toHyperError,
 } from "./map-api-failure.js";
+import { type PaymentUpdate, readPayment } from "./readers/payment.js";
 import { type PaymentMethodList, readPaymentMethodList } from "./readers/payment-method-list.js";
 import type { ContractReporter } from "./readers/tolerant.js";
 
@@ -18,9 +20,13 @@ import type { ContractReporter } from "./readers/tolerant.js";
  * The backend, as the session engine sees it: domain types in, domain types out (doc 28 §2).
  * A v2 backend is another implementation of this interface.
  */
-interface PaymentsGateway {
+export interface PaymentsGateway {
   /** E1: payment summary and enabled payment methods. */
   loadPaymentMethodList(): Promise<Result<PaymentMethodList, ApiFailure>>;
+  /** E4 for a new card. Never retried: a lost response is reconciled with `retrievePayment`. */
+  confirmCard(input: CardConfirmInput): Promise<Result<PaymentUpdate, ApiFailure>>;
+  /** E5. `forceSync` makes the backend ask the connector first (doc 10 §E5). */
+  retrievePayment(options: { forceSync: boolean }): Promise<Result<PaymentUpdate, ApiFailure>>;
 }
 
 interface PaymentsGatewayConfig extends ApiClientConfig {
@@ -62,6 +68,31 @@ export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway 
       return call(
         () => client.send("paymentMethodList", { payment_id: credential.paymentId }),
         (body) => readPaymentMethodList(body, reportContract),
+      );
+    },
+    confirmCard(input) {
+      return call(
+        () =>
+          client.send(
+            "confirmPayment",
+            { payment_id: credential.paymentId },
+            {
+              body: buildCardConfirmRequest(input, config.client.locale),
+              headers: { "X-Payment-Confirm-Source": "sdk" },
+            },
+          ),
+        (body) => readPayment(body, "confirmPayment", reportContract),
+      );
+    },
+    retrievePayment({ forceSync }) {
+      return call(
+        () =>
+          client.send(
+            "retrievePayment",
+            { payment_id: credential.paymentId },
+            { query: { force_sync: String(forceSync) } },
+          ),
+        (body) => readPayment(body, "retrievePayment", reportContract),
       );
     },
   };
