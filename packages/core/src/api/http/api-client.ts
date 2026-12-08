@@ -1,4 +1,10 @@
-import { type Backoff, retry, TimeoutError, timeoutSignal } from "../../lib/index.js";
+import {
+  type Backoff,
+  retry,
+  revealSensitive,
+  TimeoutError,
+  timeoutSignal,
+} from "../../lib/index.js";
 import type { ClockPort, HttpPort } from "../../ports/index.js";
 import type { Credential } from "../credential.js";
 import { type EndpointId, ENDPOINTS, type EndpointSpec } from "./endpoints.js";
@@ -74,12 +80,12 @@ export function createApiClient({
     "Accept-Language": client.locale,
     ...(client.browserName !== undefined && { "x-browser-name": client.browserName }),
     ...(credential.type === "sdkAuthorization"
-      ? { Authorization: credential.token }
+      ? { Authorization: revealSensitive(credential.token) }
       : { "api-key": publishableKey }),
   };
   const query =
     credential.type === "clientSecret"
-      ? `?client_secret=${encodeURIComponent(credential.clientSecret)}`
+      ? `?client_secret=${encodeURIComponent(revealSensitive(credential.clientSecret))}`
       : "";
 
   const sendOnce = async (endpoint: EndpointSpec, url: string): Promise<ApiResponse> => {
