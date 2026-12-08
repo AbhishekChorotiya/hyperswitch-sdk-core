@@ -1,14 +1,16 @@
-import type { HttpPort } from "../../ports/index.js";
+import { type Backoff, retry, TimeoutError, timeoutSignal } from "../../lib/index.js";
+import type { ClockPort, HttpPort } from "../../ports/index.js";
+import type { Credential } from "../credential.js";
 import { type EndpointId, ENDPOINTS, type EndpointSpec } from "./endpoints.js";
 
-/** One backend call as it moves through the interceptor chain. Interceptors return copies. */
-export interface ApiCall {
-  readonly endpointId: EndpointId;
-  readonly endpoint: EndpointSpec;
-  readonly pathParams: Readonly<Record<string, string>>;
-  readonly query: Readonly<Record<string, string>>;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly signal?: AbortSignal | undefined;
+/** Who is calling, sent as headers on every call (doc 10 §2). */
+export interface ClientInfo {
+  readonly version: string;
+  readonly source: "hyperswitch-web" | "hyperswitch-rn";
+  readonly platform: "web" | "ios" | "android";
+  /** Resolved SDK locale (BCP 47); the backend translates `unified_message` with it. */
+  readonly locale: string;
+  readonly browserName?: string | undefined;
 }
 
 /** Any HTTP response. Non-2xx statuses are responses too, not errors. */
@@ -34,82 +36,120 @@ export class ApiTransportError extends Error {
   }
 }
 
-/**
- * Wraps a call: may change it before `next` and the response after (doc 28 §6.3).
- * Headers, auth, retries and timeouts are each one interceptor.
- */
-export type Interceptor = (
-  call: ApiCall,
-  next: (call: ApiCall) => Promise<ApiResponse>,
-) => Promise<ApiResponse>;
-
-interface ApiClient {
-  send(endpointId: EndpointId, params: Pick<ApiCall, "pathParams">): Promise<ApiResponse>;
+export interface ApiClientConfig {
+  readonly baseUrl: string;
+  readonly publishableKey: string;
+  readonly credential: Credential;
+  readonly client: ClientInfo;
+  readonly ports: { readonly http: HttpPort; readonly clock: ClockPort };
+  readonly nextId: () => string;
 }
 
+interface ApiClient {
+  send(endpointId: EndpointId, pathParams: Readonly<Record<string, string>>): Promise<ApiResponse>;
+}
+
+const RETRY_BACKOFF: Backoff = { initialMs: 300, factor: 2, maxAttempts: 3 };
+
 /**
- * Creates the backend client. Interceptors run in order: the first one sees the call first and
- * the response last. Request bodies (POST) arrive with confirm in M1.
+ * Creates the backend client. Every attempt sends the client headers, the credential and its
+ * own `X-Request-Id`, and has its endpoint's timeout. Idempotent calls (GETs) are retried after
+ * a network failure, timeout or 5xx: up to 2 more attempts (doc 10 §8). POSTs are never retried;
+ * confirm reconciles through E5 instead. Request bodies (POST) arrive with confirm in M1.
  */
 export function createApiClient({
   baseUrl,
-  http,
-  interceptors,
-}: {
-  baseUrl: string;
-  http: HttpPort;
-  interceptors: readonly Interceptor[];
-}): ApiClient {
-  const transport = async (call: ApiCall): Promise<ApiResponse> => {
+  publishableKey,
+  credential,
+  client,
+  ports: { http, clock },
+  nextId,
+}: ApiClientConfig): ApiClient {
+  // Header spellings match `router/src/lib.rs`.
+  // SECURITY: the credential goes only into headers or the query (doc 10 §1.2); never into logs.
+  const headers: Record<string, string> = {
+    "X-Client-Version": client.version,
+    "X-Client-Source": client.source,
+    "x-client-platform": client.platform,
+    "Accept-Language": client.locale,
+    ...(client.browserName !== undefined && { "x-browser-name": client.browserName }),
+    ...(credential.type === "sdkAuthorization"
+      ? { Authorization: credential.token }
+      : { "api-key": publishableKey }),
+  };
+  const query =
+    credential.type === "clientSecret"
+      ? `?client_secret=${encodeURIComponent(credential.clientSecret)}`
+      : "";
+
+  const sendOnce = async (endpoint: EndpointSpec, url: string): Promise<ApiResponse> => {
+    const requestId = nextId();
+    const timeout = timeoutSignal(endpoint.timeoutMs, { clock });
     let response;
     try {
       response = await http.send({
-        method: call.endpoint.method === "get" ? "GET" : "POST",
-        url: buildUrl(baseUrl, call),
-        headers: call.headers,
-        ...(call.signal && { signal: call.signal }),
+        method: endpoint.method === "get" ? "GET" : "POST",
+        url,
+        headers: { ...headers, "X-Request-Id": requestId },
+        signal: timeout.signal,
       });
     } catch (error) {
-      if (call.signal?.aborted) throw error;
-      throw new ApiTransportError("network", { cause: error });
+      const reason = timeout.signal.reason instanceof TimeoutError ? "timeout" : "network";
+      throw new ApiTransportError(reason, { cause: error });
+    } finally {
+      timeout.clear();
     }
-    const requestId = response.headers["x-request-id"] ?? call.headers["X-Request-Id"];
     return {
       status: response.status,
       headers: response.headers,
       body: parseJson(response.body),
-      ...(requestId !== undefined && { requestId }),
+      requestId: response.headers["x-request-id"] ?? requestId,
     };
   };
 
-  const run = interceptors.reduceRight<(call: ApiCall) => Promise<ApiResponse>>(
-    (next, interceptor) => (call) => interceptor(call, next),
-    transport,
-  );
-
   return {
-    send(endpointId, { pathParams }) {
-      return run({
-        endpointId,
-        endpoint: ENDPOINTS[endpointId],
-        pathParams,
-        query: {},
-        headers: {},
+    send(endpointId, pathParams) {
+      const endpoint = ENDPOINTS[endpointId];
+      const url = buildUrl(baseUrl, endpoint.path, pathParams) + query;
+      if (!endpoint.isIdempotent) return sendOnce(endpoint, url);
+      return retry(
+        async () => {
+          const response = await sendOnce(endpoint, url);
+          if (response.status >= 500) throw new RetryableStatus(response);
+          return response;
+        },
+        {
+          clock,
+          backoff: RETRY_BACKOFF,
+          shouldRetry: (error) =>
+            error instanceof ApiTransportError || error instanceof RetryableStatus,
+        },
+      ).catch((error: unknown) => {
+        // After the last attempt a 5xx is still a response, not an exception.
+        if (error instanceof RetryableStatus) return error.response;
+        throw error;
       });
     },
   };
 }
 
-function buildUrl(baseUrl: string, { endpoint, pathParams, query }: ApiCall): string {
-  const path = endpoint.path.replace(/\{(\w+)\}/g, (...[, name]: string[]) => {
+class RetryableStatus extends Error {
+  constructor(readonly response: ApiResponse) {
+    super(`HTTP ${response.status}`);
+  }
+}
+
+function buildUrl(
+  baseUrl: string,
+  path: string,
+  pathParams: Readonly<Record<string, string>>,
+): string {
+  const filled = path.replace(/\{(\w+)\}/g, (...[, name]: string[]) => {
     const value = name === undefined ? undefined : pathParams[name];
     if (value === undefined) throw new Error(`Missing path parameter ${name}`);
     return encodeURIComponent(value);
   });
-  const search = Object.entries(query)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-    .join("&");
-  return `${baseUrl.replace(/\/+$/, "")}${path}${search ? `?${search}` : ""}`;
+  return `${baseUrl.replace(/\/+$/, "")}${filled}`;
 }
 
 function parseJson(text: string): unknown {

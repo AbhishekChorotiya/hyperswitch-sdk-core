@@ -37,7 +37,7 @@ packages/core/src/
   ports/    platform interfaces (http, clock, random, device, telemetry transport)
   domain/   payment summary, payment methods, status classification
   lib/      result, async (sleep, timeout, retry), ids
-  api/      HTTP client, wire types, readers, gateway, capabilities, contract
+  api/      HTTP client, wire types, readers, gateway, contract
   session/  session machine (XState), snapshot store (Zustand), engine
   telemetry/ catalog, redaction, logger
 packages/wire/ private: checks api/wire against the pinned backend spec (doc 28 §3.1)

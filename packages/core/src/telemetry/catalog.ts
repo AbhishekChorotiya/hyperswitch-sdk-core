@@ -122,7 +122,6 @@ export interface TelemetryCatalog {
   "contract.unknown_value": { location: string; value: string };
   /** Same fields as the API readers' `ContractIssue` (`endpoint` is the endpoint id). */
   "contract.schema_mismatch": { endpoint: string; path: string };
-  "contract.capability_fallback": { name: string; "hyperswitch.backend.version"?: string };
   /** Records dropped by the limits, by event name (doc 08 §7). */
   "telemetry.dropped": { counts: Record<string, number> };
   exception: {

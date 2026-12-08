@@ -67,18 +67,6 @@ export async function createSessionEngine(
     reportContract: (issue) => {
       reportContractIssue(logger, issue);
     },
-    onCapabilityMissing: (name, backendVersion) => {
-      logger.log(
-        "contract.capability_fallback",
-        {
-          name: safe(name),
-          ...(backendVersion !== undefined && {
-            "hyperswitch.backend.version": safe(backendVersion),
-          }),
-        },
-        "WARN",
-      );
-    },
   });
 
   const actor = startSessionMachine(() => gateway.loadPaymentMethodList(), ports.clock);
