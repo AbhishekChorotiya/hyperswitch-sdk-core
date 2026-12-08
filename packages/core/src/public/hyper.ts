@@ -7,7 +7,10 @@ import type { PaymentSession, PaymentSessionOptions } from "./payment-session.js
 export interface HyperOptions {
   /** Default UI language (BCP 47), or `'auto'` to follow the browser. */
   readonly locale?: string;
-  /** Self-hosted backend origin (https). Defaults from the publishable key's environment. */
+  /**
+   * API origin. Must be one of the SDK build's API origins (`HS_API_ORIGINS`), so a self-hosted
+   * backend needs its own SDK build. Defaults from the publishable key's environment.
+   */
   readonly apiBaseUrl?: string;
 }
 
