@@ -17,7 +17,7 @@ const TOKENS = {
     "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHJvZmlsZV9pZD1wcl8xLHB1Ymxpc2hhYmxlX2tleT1wa19zbmRfb3RoZXI=",
   // no profile_id
   noProfile:
-    "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHVibGlzaGFibGVfa2V5PXBrX3NuZF8xMjM=",
+    "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHVibGlzaGFibGVfa2V5PXBrX3NuZF8xMjM=", // gitleaks:allow
   // client_secret=pay_77_secret_abc,profile_id=pr_1,publishable_key=pk_snd_123 (no payment_id)
   noPaymentId:
     "Y2xpZW50X3NlY3JldD1wYXlfNzdfc2VjcmV0X2FiYyxwcm9maWxlX2lkPXByXzEscHVibGlzaGFibGVfa2V5PXBrX3NuZF8xMjM=",
@@ -27,11 +27,11 @@ const TOKENS = {
 
 describe("parseCredential with clientSecret", () => {
   it("extracts the payment id", () => {
-    const credential = parseCredential({ clientSecret: "pay_123_secret_abc" }, KEY);
+    const credential = parseCredential({ clientSecret: "pay_123_secret_abc" }, KEY); // gitleaks:allow
     expect(credential).toEqual({
       type: "clientSecret",
       paymentId: "pay_123",
-      clientSecret: "pay_123_secret_abc",
+      clientSecret: "pay_123_secret_abc", // gitleaks:allow
     });
   });
 

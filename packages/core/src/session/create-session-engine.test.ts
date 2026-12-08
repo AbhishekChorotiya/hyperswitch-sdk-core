@@ -18,7 +18,7 @@ function engineConfig(respond: (request: HttpRequest) => HttpResponse): {
   const requests: HttpRequest[] = [];
   const config: SessionEngineConfig = {
     publishableKey: "pk_snd_123",
-    credential: { clientSecret: "pay_123_secret_abc" },
+    credential: { clientSecret: "pay_123_secret_abc" }, // gitleaks:allow
     apiBaseUrl: "https://api.example.test",
     locale: "en",
     client: { version: "0.0.0", source: "hyperswitch-web", platform: "web" },
@@ -87,7 +87,7 @@ describe("createSessionEngine", () => {
     const request = requests[0];
     expect(request?.method).toBe("GET");
     expect(request?.url).toBe(
-      "https://api.example.test/payments/pay_123/client?client_secret=pay_123_secret_abc",
+      "https://api.example.test/payments/pay_123/client?client_secret=pay_123_secret_abc", // gitleaks:allow
     );
     expect(request?.headers["api-key"]).toBe("pk_snd_123");
     expect(request?.headers["X-Request-Id"]).toBe("req-1");
