@@ -59,7 +59,7 @@ export function createBatcher({ clock, transport, resource }: BatcherOptions): B
       droppedByName.clear();
     }
     if (buffer.length === 0) return;
-    sendQuietly(transport, { resource, records: buffer.splice(0) }, { isUnloading });
+    void sendQuietly(transport, { resource, records: buffer.splice(0) }, { isUnloading });
   };
 
   return {
@@ -97,13 +97,13 @@ export function createBatcher({ clock, transport, resource }: BatcherOptions): B
 }
 
 // Telemetry is best-effort: a failing transport must never break a payment flow.
-function sendQuietly(
+async function sendQuietly(
   transport: TelemetryTransportPort,
   batch: TelemetryBatch,
   options: TelemetrySendOptions,
-): void {
+): Promise<void> {
   try {
-    transport.send(batch, options).catch(() => undefined);
+    await transport.send(batch, options);
   } catch {
     // treated like a rejected send
   }

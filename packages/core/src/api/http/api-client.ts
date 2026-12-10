@@ -122,7 +122,7 @@ export function createApiClient({
   };
 
   return {
-    send(endpointId, pathParams, { query, body, headers: callHeaders } = {}) {
+    async send(endpointId, pathParams, { query, body, headers: callHeaders } = {}) {
       const endpoint = ENDPOINTS[endpointId];
       const isPost = endpoint.method === "post";
       const request = {
@@ -135,23 +135,25 @@ export function createApiClient({
         ...(isPost && { body: JSON.stringify({ ...body, ...secret }) }),
       };
       if (!endpoint.isIdempotent) return sendOnce(endpoint, request);
-      return retry(
-        async () => {
-          const response = await sendOnce(endpoint, request);
-          if (response.status >= 500) throw new RetryableStatus(response);
-          return response;
-        },
-        {
-          clock,
-          backoff: RETRY_BACKOFF,
-          shouldRetry: (error) =>
-            error instanceof ApiTransportError || error instanceof RetryableStatus,
-        },
-      ).catch((error: unknown) => {
+      try {
+        return await retry(
+          async () => {
+            const response = await sendOnce(endpoint, request);
+            if (response.status >= 500) throw new RetryableStatus(response);
+            return response;
+          },
+          {
+            clock,
+            backoff: RETRY_BACKOFF,
+            shouldRetry: (error) =>
+              error instanceof ApiTransportError || error instanceof RetryableStatus,
+          },
+        );
+      } catch (error) {
         // After the last attempt a 5xx is still a response, not an exception.
         if (error instanceof RetryableStatus) return error.response;
         throw error;
-      });
+      }
     },
   };
 }
