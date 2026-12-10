@@ -1,9 +1,10 @@
+// IntegrationError: thrown for mistakes in the merchant's integration.
 import type { IntegrationErrorCode } from "./codes.js";
 
 const DOCS_URL = "https://docs.hyperswitch.io/sdk/errors";
 const BRAND = Symbol.for("hyperswitch.IntegrationError");
 
-/** Mistake in the merchant's integration. Thrown (sync) or rejected (async), never returned (doc 14 §1). */
+/** Mistake in the merchant's integration. Thrown (sync) or rejected (async), never returned. */
 export class IntegrationError extends Error {
   /** Always `"IntegrationError"`. */
   override readonly name = "IntegrationError";
@@ -19,10 +20,7 @@ export class IntegrationError extends Error {
     Object.defineProperty(this, BRAND, { value: true });
   }
 
-  /**
-   * `hyper.js` (CDN) and `@hyperswitch/hyper-js` (npm) each bundle this class, so `instanceof`
-   * checks a global brand instead of the prototype chain.
-   */
+  /** Checks a global brand, not the prototype chain, since the CDN and npm builds each bundle this class. */
   static override [Symbol.hasInstance](value: unknown): boolean {
     return typeof value === "object" && value !== null && BRAND in value;
   }

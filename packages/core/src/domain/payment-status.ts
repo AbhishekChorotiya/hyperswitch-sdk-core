@@ -1,4 +1,5 @@
-/** Status of a payment, as the backend reports it (`IntentStatus`, `common_enums/src/enums.rs`). */
+// Payment status values and how they map to the SDK's flow classes.
+/** Status of a payment, as the backend reports it. */
 export type PaymentStatus =
   | "succeeded"
   | "failed"
@@ -18,7 +19,6 @@ export type PaymentStatus =
   | "expired"
   | "review";
 
-/** What a status means for the SDK's flows (doc 10 §6). */
 export type PaymentStatusClass =
   "succeeded" | "pending" | "action_required" | "failed" | "closed" | "unconfirmed";
 
@@ -42,7 +42,6 @@ const STATUS_CLASSES: Readonly<Record<PaymentStatus, PaymentStatusClass>> = {
   requires_confirmation: "unconfirmed",
 };
 
-/** Every {@link PaymentStatus}, for reading the wire value. Complete because `STATUS_CLASSES` is. */
 export const PAYMENT_STATUSES: readonly PaymentStatus[] = Object.freeze(
   Object.keys(STATUS_CLASSES) as PaymentStatus[],
 );
@@ -51,10 +50,7 @@ export function classifyPaymentStatus(status: PaymentStatus): PaymentStatusClass
   return STATUS_CLASSES[status];
 }
 
-/**
- * True when the payment can no longer be paid in this session. `requires_payment_method` is
- * open: the customer can try again after a failed attempt.
- */
+// `requires_payment_method` is NOT terminal: the customer can retry after a failed attempt.
 export function isTerminalPaymentStatus(status: PaymentStatus): boolean {
   const statusClass = STATUS_CLASSES[status];
   return status === "failed" || statusClass === "succeeded" || statusClass === "closed";

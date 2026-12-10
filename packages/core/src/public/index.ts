@@ -1,4 +1,4 @@
-// Public merchant-facing types, authored once and re-exported by `@hyperswitch/hyper-js` (doc 07 §11).
+// Public merchant-facing types, authored once and re-exported by `@hyperswitch/hyper-js`.
 export type {
   AvailablePaymentMethod,
   PaymentExperience,

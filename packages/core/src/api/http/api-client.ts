@@ -1,3 +1,4 @@
+// Creates the backend HTTP client: headers, timeouts, retries and response parsing.
 import {
   type Backoff,
   retry,
@@ -9,28 +10,26 @@ import type { ClockPort, HttpPort } from "../../ports/index.js";
 import type { Credential } from "../credential.js";
 import { type EndpointId, ENDPOINTS, type EndpointSpec } from "./endpoints.js";
 
-/** Who is calling, sent as headers on every call (doc 10 §2). */
 export interface ClientInfo {
   readonly version: string;
   readonly source: "hyperswitch-web" | "hyperswitch-rn";
   readonly platform: "web" | "ios" | "android";
-  /** Resolved SDK locale (BCP 47); the backend translates `unified_message` with it. */
+  // Resolved SDK locale (BCP 47); the backend translates unified_message with it.
   readonly locale: string;
   readonly browserName?: string | undefined;
 }
 
-/** Any HTTP response. Non-2xx statuses are responses too, not errors. */
+// Non-2xx statuses are responses too, not errors.
 export interface ApiResponse {
   readonly status: number;
-  /** Header names in lower case. */
+  // Header names in lower case.
   readonly headers: Readonly<Record<string, string>>;
-  /** Parsed JSON, or `undefined` for an empty or non-JSON body. */
   readonly body: unknown;
-  /** `X-Request-Id` of this call: from the response, else the one we sent. */
+  // from the response, else the one we sent
   readonly requestId?: string;
 }
 
-/** No response arrived: offline, DNS, CORS, or the endpoint's timeout (doc 10 §8). */
+// No response arrived: offline, DNS, CORS, or the endpoint's timeout.
 export class ApiTransportError extends Error {
   override readonly name = "ApiTransportError";
 
@@ -51,7 +50,6 @@ export interface ApiClientConfig {
   readonly nextId: () => string;
 }
 
-/** What one call adds: query parameters, a JSON body (POST) and headers. */
 interface CallOptions {
   readonly query?: Readonly<Record<string, string>>;
   readonly body?: object;
@@ -68,12 +66,7 @@ interface ApiClient {
 
 const RETRY_BACKOFF: Backoff = { initialMs: 300, factor: 2, maxAttempts: 3 };
 
-/**
- * Creates the backend client. Every attempt sends the client headers, the credential and its
- * own `X-Request-Id`, and has its endpoint's timeout. Idempotent calls (GETs) are retried after
- * a network failure, timeout or 5xx: up to 2 more attempts (doc 10 §8). POSTs are never retried;
- * confirm reconciles through E5 instead.
- */
+// GETs retry on network failure, timeout or 5xx (2 extra attempts); POSTs never retry — confirm reconciles via E5.
 export function createApiClient({
   baseUrl,
   publishableKey,
@@ -83,8 +76,7 @@ export function createApiClient({
   nextId,
 }: ApiClientConfig): ApiClient {
   // Header spellings match `router/src/lib.rs`.
-  // SECURITY: the credential goes only into headers, the query or the body (doc 10 §1.2); never
-  // into logs.
+  // SECURITY: the credential goes only into headers, the query or the body; never into logs.
   const headers: Record<string, string> = {
     "X-Client-Version": client.version,
     "X-Client-Source": client.source,

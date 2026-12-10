@@ -1,9 +1,7 @@
+// Timing helpers (sleep, timeout, retry), all driven by ClockPort.
 import type { ClockPort } from "../ports/index.js";
 
-/**
- * Exponential schedule: attempt `n` (from 0) waits `initialMs * factor ** n` before the next one.
- * Every loop in core has a maximum (doc 09, T14).
- */
+// Attempt n (from 0) waits initialMs * factor**n before the next one.
 export interface Backoff {
   readonly initialMs: number;
   readonly factor?: number;
@@ -15,7 +13,6 @@ interface AsyncOptions {
   readonly signal?: AbortSignal | undefined;
 }
 
-/** Resolves after `ms`. Rejects with `signal.reason` when the signal aborts. */
 function sleep(ms: number, { clock, signal }: AsyncOptions): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -34,10 +31,7 @@ function sleep(ms: number, { clock, signal }: AsyncOptions): Promise<void> {
   });
 }
 
-/**
- * Returns a signal that aborts after `ms`, or earlier when `parent` aborts. Call `clear` once the
- * work is done, so the timer and the listener on `parent` do not outlive it.
- */
+// Call `clear` once the work is done, so the timer and the `parent` listener do not outlive it.
 export function timeoutSignal(
   ms: number,
   { clock, signal: parent }: AsyncOptions,
@@ -62,7 +56,6 @@ export function timeoutSignal(
   return { signal: controller.signal, clear };
 }
 
-/** Abort reason used by {@link timeoutSignal}. */
 export class TimeoutError extends Error {
   override readonly name = "TimeoutError";
 
@@ -71,10 +64,6 @@ export class TimeoutError extends Error {
   }
 }
 
-/**
- * Calls `task` until it resolves, waiting between failed attempts.
- * Rethrows the last error when attempts run out or `shouldRetry` returns false.
- */
 export async function retry<T>(
   task: (attempt: number) => Promise<T>,
   options: AsyncOptions & {

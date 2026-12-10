@@ -1,3 +1,4 @@
+// Buffers scrubbed records in memory and sends them in batches, enforcing the per-session limits.
 import type {
   ClockPort,
   TelemetrySendOptions,
@@ -20,26 +21,16 @@ const MAX_RECORDS_PER_SESSION = 500;
 interface BatcherOptions {
   readonly clock: ClockPort;
   readonly transport: TelemetryTransportPort;
-  /** Sent once with every batch. */
   readonly resource: TelemetryResource;
 }
 
-/** Buffers scrubbed records and sends them in batches (doc 08 §7). */
 interface Batcher {
   add(record: TelemetryRecord): void;
-  /** Sends buffered records now. Pass `isUnloading` when the page or app is going away. */
   flush(options: TelemetrySendOptions): void;
-  /** Drops buffered records and stops the idle timer. Later calls do nothing. */
   destroy(): void;
 }
 
-/**
- * Creates the batcher for one session (doc 08 §7).
- *
- * Flushes at 20 records, after 5 s without a new record, at once for `ERROR`, and on
- * {@link Batcher.flush}. Accepts at most 50 records per event name and 500 per session. Dropped
- * records are counted and reported as one `telemetry.dropped` record in the next batch.
- */
+// Dropped records are counted and reported as one telemetry.dropped record in the next batch.
 export function createBatcher({ clock, transport, resource }: BatcherOptions): Batcher {
   const buffer: TelemetryRecord[] = [];
   const acceptedByName = new Map<TelemetryEventName, number>();
@@ -48,10 +39,6 @@ export function createBatcher({ clock, transport, resource }: BatcherOptions): B
   let acceptedTotal = 0;
   let idleTimer: { readonly handle: TimerHandle } | undefined;
   let isDestroyed = false;
-
-  const countDrop = (name: TelemetryEventName): void => {
-    droppedByName.set(name, (droppedByName.get(name) ?? 0) + 1);
-  };
 
   const stopIdleTimer = (): void => {
     if (idleTimer) clock.clearTimeout(idleTimer.handle);
@@ -80,7 +67,7 @@ export function createBatcher({ clock, transport, resource }: BatcherOptions): B
       if (isDestroyed) return;
       const count = acceptedByName.get(record.eventName) ?? 0;
       if (count >= MAX_RECORDS_PER_EVENT || acceptedTotal >= MAX_RECORDS_PER_SESSION) {
-        countDrop(record.eventName);
+        droppedByName.set(record.eventName, (droppedByName.get(record.eventName) ?? 0) + 1);
         return;
       }
       acceptedByName.set(record.eventName, count + 1);
@@ -118,6 +105,6 @@ function sendQuietly(
   try {
     transport.send(batch, options).catch(() => undefined);
   } catch {
-    // A transport that throws synchronously is treated like a rejected send.
+    // treated like a rejected send
   }
 }

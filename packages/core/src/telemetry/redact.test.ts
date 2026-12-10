@@ -1,3 +1,4 @@
+// SECURITY: tests that redactString and redactAttributes scrub exactly what doc 08 §6 requires.
 import { describe, expect, it } from "vitest";
 
 import { redactAttributes, redactString } from "./redact.js";

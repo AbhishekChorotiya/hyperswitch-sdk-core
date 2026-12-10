@@ -1,3 +1,4 @@
+// Tests for readTimestamp.
 import { describe, expect, it } from "vitest";
 
 import { readTimestamp } from "./timestamp.js";

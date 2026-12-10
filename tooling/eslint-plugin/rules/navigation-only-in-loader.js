@@ -1,3 +1,4 @@
+// Rule: top-level navigation and popups are allowed only in the loader.
 import {
   allowedFilesSchema,
   createRule,
@@ -6,8 +7,6 @@ import {
   isWindow,
   propertyName,
 } from "../utils.js";
-
-/** @import { TSESLint, TSESTree } from "@typescript-eslint/utils" */
 
 const NAVIGATING_METHODS = new Set(["assign", "replace"]);
 const WINDOW_IDENTIFIERS = new Set(["window", "self", "globalThis", "top", "parent", "document"]);
@@ -20,14 +19,6 @@ const WINDOW_PROPERTIES = new Set([
   "contentDocument",
 ]);
 
-/**
- * Top-level navigation and popups happen only in the loader (after it re-runs the URL policy)
- * and in overlay popup views (doc 09 §7). Flags, outside `allowedFiles`:
- * - `location.assign(…)` and `location.replace(…)`;
- * - `location = …` and `location.href = …`;
- * - `window.open(…)` and the global `open(…)`;
- * where `location` is the global one or that of a window or document (see `isLocation`).
- */
 export const navigationOnlyInLoader = createRule({
   name: "navigation-only-in-loader",
   meta: {
@@ -78,14 +69,7 @@ export const navigationOnlyInLoader = createRule({
   },
 });
 
-/**
- * The global `location`, or `<w>.location` where `<w>` is a window or document:
- * `window`, `self`, `globalThis`, `top`, `parent`, `document`, or a property chain ending
- * in `top`, `parent`, `opener`, `contentWindow`, `document` or `contentDocument`.
- * Any other `x.location` is left alone, as it is usually a data field.
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.Node} node
- */
+// Any other `x.location` is left alone, as it is usually a data field.
 function isLocation(context, node) {
   if (node.type === "Identifier") {
     return node.name === "location" && isGlobalReference(context, node);

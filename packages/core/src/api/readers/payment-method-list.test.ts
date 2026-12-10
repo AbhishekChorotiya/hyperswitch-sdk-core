@@ -1,3 +1,4 @@
+// Tests for readPaymentMethodList.
 import { describe, expect, it } from "vitest";
 
 import type {

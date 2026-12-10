@@ -1,3 +1,4 @@
+// SECURITY: scrubs card data, credentials and PII out of telemetry strings and attribute maps.
 import type { TelemetryValue } from "./record.js";
 
 const MAX_STRING_LENGTH = 256;
@@ -7,9 +8,7 @@ const MAX_DEPTH = 5;
 const MAX_ITEMS = 50;
 const REDACTED = "[REDACTED]";
 
-// SECURITY: key denylist from doc 08 §6. Terms of 5+ letters match anywhere in the key with
-// separators removed (`client_secret`, `billingAddress`). Shorter ones only match the start of a
-// word, because as substrings they are everywhere (`ip` in `description`, `pan` in `company`).
+// SECURITY: key denylist (doc 08 §6); 5+ letter terms match anywhere, shorter ones only a word's start.
 const DENIED_KEY_TERMS: readonly string[] = [
   "card",
   "cvc",
@@ -55,11 +54,6 @@ const EMAIL_PATTERN = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 const PAN_PATTERN = /\d(?:[ -]?\d){12,}/g;
 const BASE64_PATTERN = /[A-Za-z\d+/_-]{40,}={0,2}/g;
 
-/**
- * Scrubs one string (doc 08 §6, layer 2): URLs keep only origin and path, then card numbers,
- * emails, client secrets, JWTs and long base64 are replaced by a marker, and the result is
- * truncated to 256 characters.
- */
 export function redactString(value: string): string {
   return value
     .slice(0, MAX_SCAN_LENGTH)
@@ -72,25 +66,11 @@ export function redactString(value: string): string {
     .slice(0, MAX_STRING_LENGTH);
 }
 
-/**
- * Scrubs any value into JSON-safe telemetry data (doc 08 §6, layer 2). Recurses into arrays and
- * objects, replaces values under denylisted keys, and cuts cycles, depth and width.
- *
- * @returns `undefined` for values telemetry cannot carry (`undefined`, functions, symbols, bigints)
- */
-function redact(value: unknown): TelemetryValue | undefined {
-  return redactValue(value, 0, new WeakSet());
-}
-
-/**
- * Scrubs the values of an attribute map. The top-level keys are not checked against the
- * denylist: they come from the typed catalog or SDK code, both reviewed, and some catalog keys
- * (`name`) would match it. Nested keys are checked as in {@link redact}.
- */
+// Top-level keys skip the denylist (catalog/SDK-authored, reviewed, some would false-positive); nested keys are checked.
 export function redactAttributes(attributes: object): Record<string, TelemetryValue> {
   const result: Record<string, TelemetryValue> = {};
   for (const [key, value] of Object.entries(attributes)) {
-    const redacted = redact(value);
+    const redacted = redactValue(value, 0, new WeakSet());
     if (redacted !== undefined) result[key] = redacted;
   }
   return result;
@@ -154,8 +134,7 @@ function isDeniedKey(key: string): boolean {
   );
 }
 
-// Encoded data mixes cases and digits; ids and paths (`/payments/pay_abc123/confirm`) and hex
-// hashes do not, so they are kept.
+// Encoded data mixes cases and digits; ids, paths and hex hashes do not, so they are kept.
 function isMixedAlphanumeric(value: string): boolean {
   return /[A-Z]/.test(value) && /[a-z]/.test(value) && /\d/.test(value);
 }

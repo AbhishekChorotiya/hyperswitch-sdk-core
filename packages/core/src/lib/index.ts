@@ -1,3 +1,4 @@
+// Public barrel for the lib folder.
 export { type Backoff, retry, TimeoutError, timeoutSignal } from "./async.js";
 export { decodeBase64Ascii } from "./base64.js";
 export { createIdGenerator } from "./ids.js";

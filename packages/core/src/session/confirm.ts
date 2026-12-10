@@ -1,3 +1,4 @@
+// Confirm flow: collect the card, confirm, classify the outcome.
 import {
   type ApiFailure,
   type PaymentsGateway,
@@ -18,22 +19,14 @@ import type { SessionFlowEvent } from "./session-machine.js";
 import type { ReadableStore } from "./snapshot-store.js";
 import type { SessionSnapshot } from "./snapshot.js";
 
-/** Card input: the secure card fields on web, native inputs on React Native (doc 25 §4.1). */
 export interface SecureInputProvider {
-  /** The card from the fields, or a `validation_error` when they are incomplete or invalid. */
   collect(): Promise<Result<Sensitive<CardDetails>>>;
 }
 
 export interface ConfirmOptions {
-  /** Return URL for this attempt; defaults to the payment's (doc 07 §7.3). */
   readonly returnUrl?: string;
 }
 
-/**
- * Outcome of `confirm` (doc 07 §7.2). `unknown`: the confirm response was lost and retrieving the
- * payment failed too, so it may have gone through. The customer must not pay again until the
- * merchant has checked the payment on its server.
- */
 export type ConfirmResult =
   | {
       readonly status: "succeeded" | "requires_capture" | "processing";
@@ -57,21 +50,15 @@ export interface ConfirmDeps {
   readonly logger: Logger;
 }
 
-/** Retrieving after a lost confirm response: 5 attempts, 1 s apart and doubling (doc 11 §4). */
 const RECONCILE_BACKOFF: Backoff = { initialMs: 1000, factor: 2, maxAttempts: 5 };
 
-/** Thrown inside `retry` while the payment's outcome is still open. */
+// Sentinel thrown inside `retry` while the payment's outcome is still open.
 const OUTCOME_OPEN = new Error("Payment outcome is still open");
 
-/** A lost response, a 5xx or `IR_14`: the payment may have moved on, so only the server knows. */
+// A lost response, a 5xx, or IR_14: the payment may have moved on, so only the server knows.
 const isOutcomeOpen = (failure: ApiFailure): boolean =>
   failure.kind === "reconcile" || (failure.kind === "error" && failure.error.isRetryable);
 
-/**
- * Confirms a new card payment (doc 11 §2): collect, confirm (E4), classify. A confirm is never
- * sent twice; when its outcome is open the payment is retrieved (E5) instead (ADR-010).
- * Next actions (3DS, redirects) arrive in M1.
- */
 export async function runConfirm(
   deps: ConfirmDeps,
   options: ConfirmOptions = {},
@@ -159,7 +146,7 @@ export async function runConfirm(
     return { status: isExpired ? "expired" : "failed", payment, error: failure.error };
   }
 
-  /** Only the payment itself settles an open outcome; any other answer leaves it unknown. */
+  // Only the payment itself settles an open outcome; any other answer leaves it unknown.
   async function reconcile(): Promise<Result<PaymentUpdate, ApiFailure>> {
     const unknown = err({
       kind: "error" as const,
@@ -183,7 +170,6 @@ export async function runConfirm(
   }
 }
 
-/** Maps a payment's status to the confirm result (doc 11 §7). */
 function toResult(
   payment: PaymentSummary,
   update: PaymentUpdate | undefined,
@@ -210,7 +196,6 @@ function toResult(
       return { status: "expired", payment, error: toHyperError("session_expired", messages) };
     }
     case "action_required": {
-      // 3DS and redirects arrive with next actions (M1).
       return {
         status: "failed",
         payment,
@@ -227,7 +212,6 @@ function toResult(
   }
 }
 
-/** A decline, with the backend's translated text when it sent one (doc 14 §1). */
 function declined(
   update: PaymentUpdate | undefined,
   messages: (code: HyperErrorCode) => string,

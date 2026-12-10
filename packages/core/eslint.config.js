@@ -1,3 +1,4 @@
+// ESLint config for @hyperswitch/core: base rules, platform-neutral restrictions, layer boundaries.
 import { boundaries, createConfig, platformNeutral } from "@repo/eslint-config";
 
 const lowerLayers = ["public", "errors", "lib", "ports", "domain"];
@@ -6,7 +7,7 @@ export default [
   ...createConfig({ tsconfigRootDir: import.meta.dirname }),
   { files: ["src/**/*.ts"], ...platformNeutral },
   {
-    // Anti-corruption layer (doc 28 §2): only `src/api` knows the backend's wire format.
+    // Anti-corruption layer: only `src/api` knows the backend's wire format.
     files: ["src/**/*.ts"],
     ignores: ["src/api/**"],
     rules: {
@@ -23,7 +24,6 @@ export default [
       ],
     },
   },
-  // Layers (doc 02 §5, doc 03 §5). `src/api/wire` is limited to src/api by the rule above.
   boundaries({
     rootPath: import.meta.dirname,
     elements: {
@@ -44,8 +44,7 @@ export default [
     },
     policies: [
       {
-        // TelemetryTransportPort sends a TelemetryBatch, a plain data shape defined next to the
-        // logger. Type-only, so it adds no runtime dependency from ports to telemetry.
+        // Type-only: TelemetryTransportPort's TelemetryBatch shape adds no runtime dependency on telemetry.
         from: { element: { type: "ports" } },
         allow: {
           to: { element: { type: "telemetry", fileInternalPath: "index.ts" } },

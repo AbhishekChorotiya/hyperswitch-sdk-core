@@ -1,16 +1,11 @@
+// Public types for the Hyper() entry point.
 import type { PaymentSession, PaymentSessionOptions } from "./payment-session.js";
 
-/**
- * Page-level options: the same for every payment on the page (doc 07 §4). `profileId`,
- * `logLevel` and `allowedAppSchemes` are added with the features that use them (doc 22).
- */
+/** Page-level options: the same for every payment on the page. */
 export interface HyperOptions {
   /** Default UI language (BCP 47), or `'auto'` to follow the browser. */
   readonly locale?: string;
-  /**
-   * API origin. Must be one of the SDK build's API origins (`HS_API_ORIGINS`), so a self-hosted
-   * backend needs its own SDK build. Defaults from the publishable key's environment.
-   */
+  /** API origin; must be one of the SDK build's origins. Defaults from the key's environment. */
   readonly apiBaseUrl?: string;
 }
 

@@ -1,3 +1,4 @@
+// Tests for createIdGenerator.
 import { describe, expect, it } from "vitest";
 
 import type { ClockPort, RandomPort } from "../ports/index.js";

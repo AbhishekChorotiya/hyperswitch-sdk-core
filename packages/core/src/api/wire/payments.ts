@@ -1,26 +1,18 @@
-/**
- * E4 confirm and E5 retrieve response (`PaymentsResponse`): the fields the SDK reads (doc 10 §6).
- * Hand-written; `@hyperswitch/wire` checks it against the spec's E5 response. Enum fields are
- * `string`: readers map unknown values with `readEnum`.
- */
+// Hand-written wire types for E4 confirm and E5 retrieve.
+// Enum fields are `string`: readers map unknown values with `readEnum`.
 export interface PaymentsResponseWire {
   readonly payment_id: string;
   readonly status: string;
   readonly amount: number;
   readonly currency: string;
   readonly unified_code?: string | null | undefined;
-  /** Translated with the request's `Accept-Language`. */
+  // Translated with the request's Accept-Language.
   readonly unified_message?: string | null | undefined;
 }
 
-/** Fields above that the pinned spec does not list (see `ClientPaymentMethodsListNotInSpec`). */
 export type PaymentsResponseNotInSpec = never;
 
-/**
- * E4 request body for a new card (doc 10 §E4). The API client adds `client_secret`.
- * Not checked against the spec yet: the spec marks fields the server fills (for example
- * `card_holder_name`) as required.
- */
+// Not checked against the spec yet: the spec marks server-filled fields (e.g. card_holder_name) as required.
 export interface PaymentsConfirmRequestWire {
   readonly payment_method: "card";
   readonly payment_method_data: { readonly card: CardWire };

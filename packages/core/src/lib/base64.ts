@@ -1,9 +1,6 @@
+// Platform-neutral base64 decoding.
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-/**
- * Decodes standard or URL-safe base64 into a string. Platform-neutral (no `atob`).
- * Returns `undefined` for malformed input or bytes outside ASCII.
- */
 export function decodeBase64Ascii(input: string): string | undefined {
   const normalized = input.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
   if (!/^[A-Za-z0-9+/]*$/.test(normalized) || normalized.length % 4 === 1) return undefined;

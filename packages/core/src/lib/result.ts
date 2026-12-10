@@ -1,6 +1,6 @@
+// The Result type for operations that can fail in an expected way.
 import type { HyperError } from "../errors/index.js";
 
-/** Outcome of an operation that can fail in an expected way (doc 14 §1). */
 export type Result<T, E = HyperError> = Ok<T> | Err<E>;
 
 export interface Ok<T> {

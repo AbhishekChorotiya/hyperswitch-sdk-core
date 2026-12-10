@@ -1,7 +1,6 @@
+// DevicePort: browser and device info core needs but cannot read itself.
 export interface DevicePort {
-  /** Coarse browser name for `x-browser-name` (`Safari`, `Chrome`, …); `undefined` on native. */
   browserName(): string | undefined;
-  /** Device data for confirm's `browser_info`, which 3DS needs (doc 10 §4.2). */
   browserInfo(): BrowserInfo;
 }
 
@@ -11,6 +10,6 @@ export interface BrowserInfo {
   readonly colorDepth: number;
   readonly screenHeight: number;
   readonly screenWidth: number;
-  /** `new Date().getTimezoneOffset()` as is (minutes behind UTC): EMV 3DS `browserTZ`. */
+  // Raw `Date().getTimezoneOffset()` (minutes behind UTC) — do not flip the sign.
   readonly timeZone: number;
 }

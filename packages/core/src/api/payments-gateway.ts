@@ -1,3 +1,4 @@
+// The v1 PaymentsGateway: calls the client endpoints and returns domain types.
 import { err, ok, type Result } from "../lib/index.js";
 import { buildCardConfirmRequest, type CardConfirmInput } from "./card-confirm-request.js";
 import {
@@ -16,16 +17,10 @@ import { type PaymentUpdate, readPayment } from "./readers/payment.js";
 import { type PaymentMethodList, readPaymentMethodList } from "./readers/payment-method-list.js";
 import type { ContractReporter } from "./readers/tolerant.js";
 
-/**
- * The backend, as the session engine sees it: domain types in, domain types out (doc 28 §2).
- * A v2 backend is another implementation of this interface.
- */
 export interface PaymentsGateway {
-  /** E1: payment summary and enabled payment methods. */
   loadPaymentMethodList(): Promise<Result<PaymentMethodList, ApiFailure>>;
-  /** E4 for a new card. Never retried: a lost response is reconciled with `retrievePayment`. */
+  // Never retried: a lost response is reconciled with retrievePayment instead.
   confirmCard(input: CardConfirmInput): Promise<Result<PaymentUpdate, ApiFailure>>;
-  /** E5. `forceSync` makes the backend ask the connector first (doc 10 §E5). */
   retrievePayment(options: { forceSync: boolean }): Promise<Result<PaymentUpdate, ApiFailure>>;
 }
 
@@ -34,12 +29,10 @@ interface PaymentsGatewayConfig extends ApiClientConfig {
   readonly reportContract: ContractReporter;
 }
 
-/** v1 gateway over the client endpoints (doc 10 §3). */
 export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway {
   const { credential, messages, reportContract } = config;
   const client = createApiClient(config);
 
-  /** Sends, maps failures, and reads a 2xx body with `read`. */
   const call = async <T>(
     send: () => Promise<ApiResponse>,
     read: (body: unknown) => T | undefined,

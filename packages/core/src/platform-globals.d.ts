@@ -1,5 +1,4 @@
-// Core compiles without DOM or Node types (doc 17 §3). These web-platform globals exist on every
-// target (browsers, Node ≥ 22, React Native), so only the members core uses are declared here.
+// Minimal web-platform globals (no DOM/Node types): only the members core uses.
 
 interface AbortSignal {
   readonly aborted: boolean;

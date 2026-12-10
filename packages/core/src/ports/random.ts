@@ -1,5 +1,4 @@
-/** Cryptographically secure randomness. Same shape as Web Crypto `getRandomValues`. */
+// RandomPort: cryptographically secure randomness for core.
 export interface RandomPort {
-  /** Fills `array` with random bytes and returns it. */
   getRandomValues<T extends Uint8Array>(array: T): T;
 }

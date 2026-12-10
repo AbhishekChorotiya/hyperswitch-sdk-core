@@ -1,9 +1,6 @@
+// English customer-facing text for each error code.
 import type { HyperErrorCode } from "./codes.js";
 
-/**
- * English customer-facing text per error code. Interim fallback: localized catalogs
- * (`error.<code>`) arrive with `@hyperswitch/assets` and FormatJS in M1 (doc 16).
- */
 export const ERROR_MESSAGES_EN: Readonly<Record<HyperErrorCode, string>> = {
   card_number_incomplete: "Your card number is incomplete.",
   card_number_invalid: "Your card number is invalid.",

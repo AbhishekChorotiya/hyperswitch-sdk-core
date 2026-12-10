@@ -1,17 +1,14 @@
+// Helpers for tolerant reading: unknown enum values fall back and get reported.
 import type * as z from "zod";
 
-/** A response did not match what the SDK expects (doc 28 §3). Values are never included. */
+// SECURITY: never carries the actual value.
 export type ContractIssue =
   | { readonly kind: "schema_mismatch"; readonly endpoint: string; readonly path: string }
   | { readonly kind: "unknown_value"; readonly location: string; readonly value: string };
 
-/** Receives contract issues, for `contract.*` telemetry. */
 export type ContractReporter = (issue: ContractIssue) => void;
 
-/**
- * Reads an enum value the backend may extend. Unknown values return `fallback` and are reported
- * as `contract.unknown_value` (doc 28 §3).
- */
+// Unknown values return `fallback` and are reported as contract.unknown_value.
 export function readEnum<Value extends string, Fallback>(
   value: string,
   known: readonly Value[],
@@ -26,7 +23,7 @@ export function readEnum<Value extends string, Fallback>(
   return fallback;
 }
 
-/** First issue path of a failed parse, like `intent_data.amount`. No values. */
+// SECURITY: path only (e.g. intent_data.amount), never the value.
 export function issuePath(error: z.ZodError): string {
   return error.issues[0]?.path.join(".") ?? "";
 }

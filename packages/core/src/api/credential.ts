@@ -1,7 +1,7 @@
+// Parses and validates the merchant-supplied session credential.
 import { IntegrationError } from "../errors/index.js";
 import { decodeBase64Ascii, markSensitive, type Sensitive } from "../lib/index.js";
 
-/** The session credential, recognized from what the merchant passed (doc 10 §1.1). */
 export type Credential =
   | {
       readonly type: "clientSecret";
@@ -19,14 +19,9 @@ export interface CredentialInput {
   readonly sdkAuthorization?: string | undefined;
 }
 
-// `{payment_id}_secret_{random}`. The greedy group keeps everything before the last `_secret_`,
-// like the backend's `rsplit_once("_secret_")` (router/src/core/payments/helpers.rs).
+// Greedy group keeps everything before the last `_secret_`, matching backend's rsplit_once("_secret_").
 const V1_CLIENT_SECRET = /^([A-Za-z0-9_-]+)_secret_[A-Za-z0-9]+$/;
 
-/**
- * Recognizes the credential and checks it belongs to `publishableKey`.
- * @throws IntegrationError `invalid_credential` or `credential_key_mismatch`
- */
 export function parseCredential(
   { clientSecret, sdkAuthorization }: CredentialInput,
   { publishableKey }: { publishableKey: string },
@@ -47,7 +42,6 @@ export function parseCredential(
   );
 }
 
-/** `sdkAuthorization` is base64 of `key=value` pairs joined by `,` (hyperswitch_domain_models/src/sdk_auth.rs). */
 function parseSdkAuthorization(token: string, publishableKey: string): Credential {
   const decoded = decodeBase64Ascii(token);
   const fields = new Map<string, string>();

@@ -1,12 +1,6 @@
+// Rule: workaround wrappers need a JSDoc @remarks saying when to remove them.
 import { createRule, isFileAllowed } from "../utils.js";
 
-/** @import { TSESLint, TSESTree } from "@typescript-eslint/utils" */
-
-/**
- * In `workarounds/` folders, every exported `with*` function needs a JSDoc block with
- * `@remarks` that says when to remove it (doc 04 §10). Covers
- * `export function withX`, `export const withX = …` and `export { withX }`.
- */
 export const workaroundRequiresDocs = createRule({
   name: "workaround-requires-docs",
   meta: {
@@ -22,11 +16,6 @@ export const workaroundRequiresDocs = createRule({
     if (!isFileAllowed(context.filename, ["**/workarounds/**"])) return {};
     const { sourceCode } = context;
 
-    /**
-     * @param {TSESTree.Node} node The node a JSDoc comment would precede.
-     * @param {TSESTree.Node} reportNode
-     * @param {string} name
-     */
     const check = (node, reportNode, name) => {
       if (!/^with[A-Z0-9]/.test(name)) return;
       if (!hasRemarks(sourceCode, node)) {
@@ -58,10 +47,6 @@ export const workaroundRequiresDocs = createRule({
   },
 });
 
-/**
- * @param {Readonly<TSESLint.SourceCode>} sourceCode
- * @param {TSESTree.Node} node
- */
 function hasRemarks(sourceCode, node) {
   const jsdoc = sourceCode
     .getCommentsBefore(node)
@@ -69,12 +54,6 @@ function hasRemarks(sourceCode, node) {
   return jsdoc !== undefined && /@remarks\b/.test(jsdoc.value);
 }
 
-/**
- * The top-level statement that declares `name` (for `export { name }`).
- * @param {Readonly<TSESLint.SourceCode>} sourceCode
- * @param {string} name
- * @returns {TSESTree.Node | undefined}
- */
 function findLocalDeclaration(sourceCode, name) {
   return sourceCode.ast.body.find(
     (statement) =>

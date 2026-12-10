@@ -1,12 +1,7 @@
+// Rule: bans postMessage with a wildcard target origin.
 import { createRule, propertyName, staticValue } from "../utils.js";
 
-/** @import { TSESLint, TSESTree } from "@typescript-eslint/utils" */
-
-/**
- * Bans `postMessage(message, "*")` and `postMessage(message, { targetOrigin: "*" })`.
- * A wildcard sends the message to whatever document is in the target window, which may
- * have navigated to another origin (doc 09, doc 05).
- */
+// SECURITY: a wildcard targetOrigin sends the message to whatever document now occupies the window.
 export const noWildcardTargetOrigin = createRule({
   name: "no-wildcard-target-origin",
   meta: {
@@ -36,10 +31,6 @@ export const noWildcardTargetOrigin = createRule({
   },
 });
 
-/**
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.CallExpressionArgument} node
- */
 function isWildcard(context, node) {
   if (node.type === "SpreadElement") return false;
   if (node.type === "ObjectExpression") {

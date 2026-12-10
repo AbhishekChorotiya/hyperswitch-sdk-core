@@ -1,3 +1,4 @@
+// Tests for readBackendErrorCode.
 import { describe, expect, it } from "vitest";
 
 import { readBackendErrorCode } from "./api-error.js";

@@ -1,40 +1,35 @@
-/** How the client calls one backend endpoint (doc 10 §3, §8). */
+// Declares every backend endpoint the SDK calls, by id.
 export interface EndpointSpec<
   Method extends "get" | "post" = "get" | "post",
   Path extends string = string,
 > {
   readonly method: Method;
-  /** Path template, for example `/payments/{payment_id}`. */
   readonly path: Path;
   readonly timeoutMs: number;
-  /** Safe to send again after a network failure or 5xx. Only GETs are (doc 10 §8). */
+  // Safe to send again after a network failure or 5xx. Only GETs are.
   readonly isIdempotent: boolean;
 }
 
-/**
- * Every endpoint the SDK calls, by id. A new endpoint is one entry. `@hyperswitch/wire` checks
- * each method and path against the pinned backend spec (doc 28 §3).
- */
 export const ENDPOINTS: {
   readonly paymentMethodList: EndpointSpec<"get", "/payments/{payment_id}/client">;
   readonly confirmPayment: EndpointSpec<"post", "/payments/{payment_id}/confirm">;
   readonly retrievePayment: EndpointSpec<"get", "/payments/{payment_id}">;
 } = {
-  /** E1 */
+  // E1
   paymentMethodList: {
     method: "get",
     path: "/payments/{payment_id}/client",
     timeoutMs: 10_000,
     isIdempotent: true,
   },
-  /** E4 */
+  // E4
   confirmPayment: {
     method: "post",
     path: "/payments/{payment_id}/confirm",
     timeoutMs: 30_000,
     isIdempotent: false,
   },
-  /** E5 */
+  // E5
   retrievePayment: {
     method: "get",
     path: "/payments/{payment_id}",
@@ -45,8 +40,5 @@ export const ENDPOINTS: {
 
 export type EndpointId = keyof typeof ENDPOINTS;
 
-/**
- * Endpoints the pinned spec does not list (not released yet, or missing from the spec, like the
- * SDK config). Format as in `ClientPaymentMethodsListNotInSpec`.
- */
+// Endpoints the pinned spec does not list yet (doc 28 §3.1); must stay optional.
 export type EndpointsNotInSpec = never;

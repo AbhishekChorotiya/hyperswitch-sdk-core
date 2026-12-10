@@ -1,6 +1,5 @@
+// tsconfig for @hyperswitch/wire: type checks only, nothing is built or published.
 {
   "extends": "@repo/tsconfig/core.json",
-  // Type checks only: nothing is built or published. Core's sources use web-platform globals
-  // that only core declares (no DOM lib here).
   "include": ["src", "../core/src/platform-globals.d.ts"]
 }

@@ -1,12 +1,10 @@
+// Public types for a payment session.
 import type { AvailablePaymentMethod, PaymentSummary } from "../domain/index.js";
 
-/** Lifecycle state of a session (doc 07 §5.1). */
+/** Lifecycle state of a session. */
 export type SessionState = "ready" | "busy" | "completed" | "expired" | "destroyed";
 
-/**
- * Options of `hyper.initPaymentSession()` (doc 07 §5.2). `nextActionUi` is added with next
- * actions (doc 22).
- */
+/** Options of `hyper.initPaymentSession()`. */
 export interface PaymentSessionOptions {
   /** The payment's `client_secret`. Pass exactly one of `clientSecret` and `sdkAuthorization`. */
   readonly clientSecret?: string;
@@ -16,14 +14,7 @@ export interface PaymentSessionOptions {
   readonly signal?: AbortSignal;
 }
 
-/**
- * One payment, with or without UI. Property reads are synchronous snapshots.
- *
- * `hyper.initPaymentSession()` resolves once the payment is loaded. It rejects with
- * `IntegrationError` for a bad credential, and with a `HyperError` (check with `isHyperError`)
- * when the network or server failed after retries. An expired session resolves with
- * `state: 'expired'`.
- */
+/** One payment, with or without UI. Property reads are synchronous snapshots. */
 export interface PaymentSession {
   /** Payment id. */
   readonly id: string;

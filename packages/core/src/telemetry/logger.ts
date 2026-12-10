@@ -1,3 +1,4 @@
+// Session-scoped logger: applies level and sampling, scrubs attributes, then hands off to the batcher.
 import type {
   ClockPort,
   RandomPort,
@@ -10,59 +11,31 @@ import { type TelemetryResource, toUnixNano } from "./record.js";
 import { redactAttributes } from "./redact.js";
 import type { SafeAttributes } from "./safe-string.js";
 
-/**
- * Share of `DEBUG` and `INFO` records kept, by event name (from 0 to 1, default 1). From doc 08
- * §7: funnel events are kept, `http.client.request` at 25 %. `WARN` and `ERROR` are never sampled.
- */
+// Share of DEBUG/INFO records kept, by event name (doc 08 §7); WARN and ERROR are never sampled.
 const SAMPLE_RATES: Readonly<Partial<Record<TelemetryEventName, number>>> = {
   "http.client.request": 0.25,
 };
 
 export interface LoggerOptions {
   readonly clock: ClockPort;
-  /** Draws sampling decisions. */
   readonly random: RandomPort;
   readonly transport: TelemetryTransportPort;
-  /** Added to the resource as `session.id`. */
   readonly sessionId: string;
-  /**
-   * Lowest severity kept. `DEBUG` only when the merchant set `logLevel: 'debug'` with a test key
-   * (doc 08 §7); the caller decides.
-   */
+  // DEBUG only when the merchant set logLevel: 'debug' with a test key; the caller decides.
   readonly level: TelemetrySeverity;
-  /**
-   * Resource attributes sent once per batch: `service.name`, `service.version`,
-   * `telemetry.sdk.language`, `hyperswitch.merchant.id`, … (doc 08 §4).
-   */
   readonly resource: TelemetryResource;
 }
 
-/** Typed telemetry logger for one session (doc 08). */
 export interface Logger {
-  /**
-   * Records catalog event `name`. Scrubs the attributes, applies level and sampling, and buffers
-   * the record. Never throws for a transport failure.
-   *
-   * @param severity default `INFO`
-   */
   log<Name extends TelemetryEventName>(
     name: Name,
     attributes: SafeAttributes<Name>,
     severity?: TelemetrySeverity,
   ): void;
-  /** Sends buffered records now. Pass `{ isUnloading: true }` on `pagehide` or when hidden. */
   flush(options?: TelemetrySendOptions): void;
-  /** Sends what is buffered, then stops. Later calls do nothing. */
   destroy(): void;
 }
 
-/**
- * Creates the telemetry logger of one session.
- *
- * @example
- * const logger = createLogger({ clock, random, transport, sessionId, level: "INFO", resource });
- * logger.log("element.ready", { "hyperswitch.element.type": "card", duration_ms: 610 });
- */
 export function createLogger(options: LoggerOptions): Logger {
   const { clock, random, transport, sessionId, level } = options;
   const minimumSeverity = SEVERITY_NUMBERS[level];

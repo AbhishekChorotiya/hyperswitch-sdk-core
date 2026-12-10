@@ -1,3 +1,4 @@
+# Git hooks: format and lint staged files before commit, lint the commit message.
 pre-commit:
   parallel: true
   jobs:

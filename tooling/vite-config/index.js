@@ -1,13 +1,8 @@
+// Vite config factory for library builds (ESM + CJS, dependencies external).
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 
-/**
- * Library build (doc 29 §7.1): ESM (`.js`) + CJS (`.cjs`), dependencies left external.
- * One file per entry; workspace packages listed in `devDependencies` (core) are inlined.
- *
- * @param {{ entry: Record<string, string>, define?: Record<string, string> }} options
- *   `entry`: output name (`public/index`) → source file
- */
+// Workspace packages listed in `devDependencies` (core) are inlined, not left external.
 export function defineLibraryConfig({ entry, define }) {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   const dependencies = Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies });

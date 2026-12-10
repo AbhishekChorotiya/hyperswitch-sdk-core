@@ -1,3 +1,4 @@
+// Wire-to-domain reader for E4 confirm and E5 retrieve: the payment update.
 import * as z from "zod";
 
 import { PAYMENT_STATUSES, type PaymentStatus } from "../../domain/index.js";
@@ -5,9 +6,7 @@ import type { EndpointId } from "../http/endpoints.js";
 import type { PaymentsResponseWire } from "../wire/index.js";
 import { type ContractReporter, issuePath, readEnum } from "./tolerant.js";
 
-// E4 confirm and E5 retrieve (doc 10 §6). Reads only the fields the SDK uses.
-
-/** E4 and E5 reader schema; also exported into `contract-manifest.json`. */
+// Also exported into contract-manifest.json.
 export const paymentSchema: z.ZodType<PaymentsResponseWire> = z.object({
   payment_id: z.string(),
   status: z.string(),
@@ -17,19 +16,16 @@ export const paymentSchema: z.ZodType<PaymentsResponseWire> = z.object({
   unified_message: z.string().nullish(),
 });
 
-/** The payment after confirm or retrieve. */
 export interface PaymentUpdate {
   readonly status: PaymentStatus;
-  /** Minor units. */
+  // Minor units.
   readonly amount: number;
   readonly currency: string;
-  /** Decline code, the same across connectors (`unified_code`). */
   readonly declineCode?: string;
-  /** Customer-safe decline text, already translated (`unified_message`). */
   readonly declineMessage?: string;
 }
 
-/** Wire → domain for E4 and E5. Returns `undefined` (and reports) when the response is unusable. */
+// Returns undefined (and reports) when the response is unusable.
 export function readPayment(
   body: unknown,
   endpoint: EndpointId,

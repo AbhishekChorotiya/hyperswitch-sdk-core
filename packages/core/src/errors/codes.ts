@@ -1,4 +1,5 @@
-/** Category of a {@link HyperError}. */
+// Error code unions and their categories.
+/** Category of a `HyperError`. */
 export type HyperErrorType =
   | "validation_error"
   | "card_error"
@@ -9,7 +10,7 @@ export type HyperErrorType =
   | "network_error"
   | "wallet_error";
 
-/** Stable code of an expected failure. Each code has a docs page and a locale key `error.<code>`. */
+/** Stable code of an expected failure. */
 export type HyperErrorCode =
   | "card_number_incomplete"
   | "card_number_invalid"
@@ -42,7 +43,6 @@ export type HyperErrorCode =
   | "next_action_loop_exceeded"
   | "internal_error";
 
-/** The type of every `HyperError` code (doc 14 §3). */
 export const HYPER_ERROR_TYPES: Readonly<Record<HyperErrorCode, HyperErrorType>> = {
   card_number_incomplete: "validation_error",
   card_number_invalid: "validation_error",
@@ -76,7 +76,7 @@ export const HYPER_ERROR_TYPES: Readonly<Record<HyperErrorCode, HyperErrorType>>
   internal_error: "api_error",
 };
 
-/** Codes of {@link IntegrationError}: mistakes in the merchant's integration (doc 14 §3). */
+/** Codes of `IntegrationError`: mistakes in the merchant's integration. */
 export type IntegrationErrorCode =
   | "invalid_publishable_key"
   | "insecure_context"

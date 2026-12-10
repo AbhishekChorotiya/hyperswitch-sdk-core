@@ -1,3 +1,4 @@
+// Maps a failed API call to what the flow should do next.
 import {
   HYPER_ERROR_TYPES,
   type HyperError,
@@ -8,14 +9,12 @@ import {
 import { type ApiResponse, ApiTransportError } from "./http/api-client.js";
 import { readBackendErrorCode } from "./readers/api-error.js";
 
-/** What a failed call means for the flow (doc 14 §4). */
 export type ApiFailure =
   | { readonly kind: "error"; readonly error: HyperError }
   | { readonly kind: "integration"; readonly error: IntegrationError }
-  /** `IR_14`: the payment moved on (for example another tab confirmed it). Retrieve and continue. */
+  // reconcile: the payment moved on elsewhere (e.g. another tab confirmed it); retrieve and continue.
   | { readonly kind: "reconcile"; readonly backendCode: string };
 
-/** Localized, customer-safe text for a code (`error.<code>` in the locale catalog). */
 export type ErrorMessages = (code: HyperErrorCode) => string;
 
 type Mapping =
@@ -44,7 +43,6 @@ const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_39: "payment_method_unavailable",
 };
 
-/** Builds a customer-safe {@link HyperError}. */
 export function toHyperError(
   code: HyperErrorCode,
   messages: ErrorMessages,
@@ -61,10 +59,7 @@ export function toHyperError(
   };
 }
 
-/**
- * Maps a non-2xx response, or a transport failure, to what the flow should do (doc 14 §4).
- * Backend `message` text is never shown: it is not translated and may contain internal detail.
- */
+// Backend `message` text is never shown: it is not translated and may contain internal detail.
 export function mapApiFailure(
   failure: ApiResponse | ApiTransportError,
   messages: ErrorMessages,
@@ -92,7 +87,7 @@ export function mapApiFailure(
     return { kind: "integration", error: new IntegrationError(integrationCode, message) };
   }
   if (mapped !== undefined) return hyper(mapped, { backendCode: code, requestId });
-  // Connector errors, and codes newer than this SDK (doc 28 §3).
+  // Connector errors, and codes newer than this SDK.
   if (code.startsWith("CE_")) return hyper("payment_failed", { backendCode: code, requestId });
   return hyper("api_unexpected_response", { backendCode: code, requestId });
 }

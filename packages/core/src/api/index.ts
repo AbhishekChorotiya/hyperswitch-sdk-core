@@ -1,3 +1,4 @@
+// Barrel: re-exports the api folder's types and functions, used by session and @hyperswitch/wire.
 export { ENDPOINTS } from "./http/endpoints.js";
 export type { EndpointsNotInSpec } from "./http/endpoints.js";
 export { CONTRACT } from "./contract.js";

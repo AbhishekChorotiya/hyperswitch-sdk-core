@@ -1,3 +1,4 @@
+// Public barrel for the domain folder.
 export type { CardDetails } from "./card.js";
 export {
   classifyPaymentStatus,

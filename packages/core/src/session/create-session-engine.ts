@@ -1,3 +1,4 @@
+// Builds the session engine: gateway, session machine and confirm wiring.
 import {
   type ClientInfo,
   type ContractIssue,
@@ -24,7 +25,6 @@ import type { SessionSnapshot } from "./snapshot.js";
 export interface SessionEngineConfig {
   readonly publishableKey: string;
   readonly credential: CredentialInput;
-  /** API origin for this session: the merchant's `apiBaseUrl` or the key environment's default. */
   readonly apiBaseUrl: string;
   readonly locale: string;
   readonly client: Pick<ClientInfo, "version" | "source" | "platform">;
@@ -34,34 +34,16 @@ export interface SessionEngineConfig {
     readonly device: DevicePort;
   };
   readonly nextId: () => string;
-  /** Owned by the caller, which flushes and destroys it. */
   readonly logger: Logger;
-  /** Card input for `confirm`; without it, confirming throws (doc 25 §4.1). */
   readonly secureInput?: SecureInputProvider;
 }
 
-/** The session engine: owns the credential and every backend call for one payment (doc 25 §3). */
 export interface SessionEngine {
-  /** Read-only snapshot store; the engine is its only writer (doc 06 §1). */
   readonly snapshot: ReadableStore<SessionSnapshot>;
-  /**
-   * Confirms a new card payment (doc 11 §2). Expected failures resolve with `error`.
-   * @throws IntegrationError `flow_in_progress`, `session_destroyed`, or a rejected credential
-   */
   confirm(options?: ConfirmOptions): Promise<ConfirmResult>;
   destroy(): void;
 }
 
-/**
- * Creates the engine for one session and loads it (E1). Resolves once the session is usable.
- *
- * - Expired credentials resolve with `state: 'expired'` (doc 07 §5.2).
- * - Network and server failures resolve with `err(HyperError)`; the caller rejects with it.
- *
- * Confirm covers new cards; E2/E3, saved methods and next actions are added in M1.
- *
- * @throws IntegrationError for a malformed, mismatched or rejected credential
- */
 export async function createSessionEngine(
   config: SessionEngineConfig,
 ): Promise<Result<SessionEngine>> {
@@ -104,7 +86,7 @@ export async function createSessionEngine(
   const store = createSnapshotStore({
     id: credential.paymentId,
     state: publicState(loaded.state),
-    // An expired session still resolves; it has nothing to show (doc 07 §5.2).
+    // An expired session still resolves; it has nothing to show.
     payment: loaded.list?.payment ?? {
       id: credential.paymentId,
       status: "expired",
@@ -124,7 +106,7 @@ export async function createSessionEngine(
     });
   }
 
-  // Machine → store: readers never reach into the actor (doc 06 §3).
+  // Machine → store: readers never reach into the actor.
   actor.subscribe(({ state, list }) => {
     const previous = store.readable.getState();
     const next = publicState(state);
@@ -168,13 +150,13 @@ export async function createSessionEngine(
   });
 }
 
-/** `loading` and `failed` are never observed after `settled`; treat them as `ready` for typing. */
+// `loading`/`failed` never occur after `settled`; map both to `ready`.
 function publicState(state: SessionMachineState): SessionState {
   return state === "loading" || state === "failed" ? "ready" : state;
 }
 
 function reportContractIssue(logger: Logger, issue: ContractIssue): void {
-  // Enum values and schema paths are not PII (doc 28 §3); `safe()` still scrubs them.
+  // Enum values and schema paths are not PII; `safe()` still scrubs them.
   if (issue.kind === "unknown_value") {
     logger.log(
       "contract.unknown_value",

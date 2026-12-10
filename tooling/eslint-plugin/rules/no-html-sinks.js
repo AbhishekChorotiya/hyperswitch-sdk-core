@@ -1,15 +1,10 @@
+// Rule: bans APIs that parse a string as HTML or code.
 import { createRule, isGlobalReference, isWindow, propertyName, staticValue } from "../utils.js";
-
-/** @import { TSESLint, TSESTree } from "@typescript-eslint/utils" */
 
 const HTML_PROPERTIES = new Set(["innerHTML", "outerHTML"]);
 const DOCUMENT_WRITES = new Set(["write", "writeln"]);
 const STRING_TIMERS = new Set(["setTimeout", "setInterval"]);
 
-/**
- * Bans APIs that parse a string as HTML or code (doc 09 §5, Trusted Types). Build DOM with
- * `createElement` and `textContent`; pass functions to timers.
- */
 export const noHtmlSinks = createRule({
   name: "no-html-sinks",
   meta: {
@@ -71,13 +66,6 @@ export const noHtmlSinks = createRule({
   },
 });
 
-/**
- * Splits a callee into its name and object. `window.eval`, `self.setTimeout` and
- * `globalThis.Function` are reported with `object: null`, like the bare global.
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.Expression} callee
- * @returns {{ name: string, object: TSESTree.Expression | null } | null}
- */
 function unwrapGlobal(context, callee) {
   if (callee.type === "Identifier") {
     return isGlobalReference(context, callee) ? { name: callee.name, object: null } : null;
@@ -88,11 +76,6 @@ function unwrapGlobal(context, callee) {
   return { name, object: isWindow(context, callee.object) ? null : callee.object };
 }
 
-/**
- * `document`, `window.document`, `iframe.contentDocument`, `frame.document`.
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.Expression} node
- */
 function isDocument(context, node) {
   if (node.type === "Identifier") return node.name === "document";
   if (node.type !== "MemberExpression") return false;
@@ -100,10 +83,6 @@ function isDocument(context, node) {
   return name === "document" || name === "contentDocument";
 }
 
-/**
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.CallExpressionArgument} node
- */
 function isStringLike(context, node) {
   if (node.type === "TemplateLiteral") return true;
   if (node.type === "Literal") return typeof node.value === "string";

@@ -1,3 +1,4 @@
+// Builds the E4 confirm request body for a new card payment method.
 import type { CardDetails } from "../domain/index.js";
 import { revealSensitive, type Sensitive } from "../lib/index.js";
 import type { BrowserInfo } from "../ports/index.js";
@@ -9,13 +10,10 @@ export interface CardConfirmInput {
   readonly browserInfo: BrowserInfo;
 }
 
-/** The only `browserColorDepth` values EMV 3DS accepts. */
+// The only `browserColorDepth` values EMV 3DS accepts.
 const COLOR_DEPTHS = [1, 4, 8, 15, 16, 24, 32, 48];
 
-/**
- * E4 body for a new card (doc 10 §E4, §4.1, §4.2). Server-owned fields (amount, currency,
- * customer, setup_future_usage, …) are never sent (ADR-006).
- */
+// Server-owned fields (amount, currency, customer, setup_future_usage, …) are never sent (ADR-006).
 export function buildCardConfirmRequest(
   { card, returnUrl, browserInfo }: CardConfirmInput,
   locale: string,
@@ -23,7 +21,7 @@ export function buildCardConfirmRequest(
   // SECURITY: card data leaves the SDK here, in the confirm body sent to the API.
   const { number, expiryMonth, expiryYear, cvc, holderName } = revealSensitive(card);
   return {
-    // No `payment_method_type`: the backend derives credit or debit from the card (doc 10 §E4).
+    // No `payment_method_type`: the backend derives credit or debit from the card.
     payment_method: "card",
     payment_method_data: {
       card: {

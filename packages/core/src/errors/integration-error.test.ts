@@ -1,3 +1,4 @@
+// Tests for IntegrationError's cross-bundle instanceof check.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "./integration-error.js";
@@ -14,7 +15,6 @@ describe("IntegrationError", () => {
   });
 
   it("recognizes instances from another bundle through the global brand", () => {
-    // What another copy of the class (CDN bundle vs npm bundle) produces: same brand, different prototype.
     const foreign = Object.defineProperty({}, Symbol.for("hyperswitch.IntegrationError"), {
       value: true,
     });

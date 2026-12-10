@@ -1,3 +1,4 @@
+// Shared ESLint config: base rules, platform-neutral restrictions, and layer boundaries.
 import { fileURLToPath } from "node:url";
 
 import js from "@eslint/js";
@@ -18,7 +19,6 @@ const defaultExportBan = {
   message: "Use named exports (doc 04 §1).",
 };
 
-/** Naming rules from docs/04-naming-conventions.md §12. */
 const namingConvention = [
   "error",
   {
@@ -40,10 +40,6 @@ const namingConvention = [
   { selector: ["objectLiteralProperty", "typeProperty"], format: null },
 ];
 
-/**
- * Base config for a TypeScript package.
- * @param {{ tsconfigRootDir: string }} options
- */
 export function createConfig({ tsconfigRootDir }) {
   return defineConfig(
     globalIgnores(["**/dist/", "**/coverage/", "**/.turbo/"]),
@@ -88,10 +84,6 @@ export function createConfig({ tsconfigRootDir }) {
   );
 }
 
-/**
- * Rules for code that must run unchanged on web and React Native (doc 17 §3).
- * Platform access goes through ports.
- */
 export const platformNeutral = {
   rules: {
     "no-restricted-globals": [
@@ -133,29 +125,7 @@ export const platformNeutral = {
 // eslint-module-utils loads a resolver by package name or path.
 const importResolver = fileURLToPath(import.meta.resolve("./import-resolver.js"));
 
-/**
- * Layer rules (doc 03 §5, doc 29 §3.3) with eslint-plugin-boundaries.
- *
- * Each element is a folder; files may import their own element and the element types listed in
- * `rules[type]`. Everything else between elements is an error, and so is an import from an
- * element into a folder that is not an element (so a new folder must be classified before the
- * layers can use it). Package imports (`@hyperswitch/core/*`, `zod`, …) are external and not
- * checked here.
- *
- * Another element is imported through its barrel (`index.ts`) only; files in the same element
- * import each other directly.
- *
- * @param {{
- *   rootPath: string,
- *   elements: Record<string, string>,
- *   rules: Record<string, readonly string[]>,
- *   policies?: readonly object[],
- * }} options
- *   `rootPath`: the package directory (`import.meta.dirname`).
- *   `elements`: element type → folder, relative to `rootPath` (`{ loader: "src/loader" }`).
- *   `rules`: element type → the other element types it may import.
- *   `policies`: extra `boundaries/dependencies` policies, for narrow exceptions.
- */
+// An element is imported through its barrel (`index.ts`) only; same-element files import directly.
 export function boundaries({ rootPath, elements, rules, policies = [] }) {
   return {
     files: ["**/*.{ts,tsx}"],

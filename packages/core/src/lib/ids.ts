@@ -1,12 +1,9 @@
+// Deterministic id generation from the clock and random ports.
 import { v7 } from "uuid";
 
 import type { ClockPort, RandomPort } from "../ports/index.js";
 
-/**
- * Creates a uuid v7 generator (used for `X-Request-Id`, flow ids and session ids).
- * Time and randomness come from ports, so ids are deterministic in tests and need no
- * polyfill on React Native.
- */
+// Time and randomness come from ports, so ids are deterministic in tests and need no RN polyfill.
 export function createIdGenerator({
   clock,
   random,

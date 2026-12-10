@@ -1,11 +1,11 @@
+// tsconfig preset for platform-neutral packages (core, wire): type-check only, no DOM/Node lib.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./base.json",
   "compilerOptions": {
-    // No DOM and no Node types: core must run unchanged on web and React Native (doc 17 §3).
+    // No DOM and no Node types: core must run unchanged on web and React Native.
     "lib": ["es2022"],
-    // Core ships as TypeScript source that each consumer compiles; Node-style resolution keeps
-    // the explicit `.js` import specifiers that every resolver understands.
+    // Node-style resolution keeps the explicit `.js` import specifiers every resolver understands.
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "noEmit": true

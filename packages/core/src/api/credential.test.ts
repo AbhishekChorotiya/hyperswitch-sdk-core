@@ -1,3 +1,4 @@
+// Tests for parseCredential.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "../errors/index.js";
@@ -5,23 +6,16 @@ import { parseCredential } from "./credential.js";
 
 const KEY = { publishableKey: "pk_snd_123" };
 
-// base64 of `key=value` pairs joined by `,`; the plaintext is in each test name's comment.
 const TOKENS = {
-  // payment_id=pay_1,client_secret=pay_1_secret_abc,profile_id=pr_1,publishable_key=pk_snd_123
   good: "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHJvZmlsZV9pZD1wcl8xLHB1Ymxpc2hhYmxlX2tleT1wa19zbmRfMTIz",
-  // same fields with spaces around `=` and `,`
   spaced:
     "cGF5bWVudF9pZCA9IHBheV8xICwgY2xpZW50X3NlY3JldCA9IHBheV8xX3NlY3JldF9hYmMgLCBwcm9maWxlX2lkID0gcHJfMSAsIHB1Ymxpc2hhYmxlX2tleT1wa19zbmRfMTIz",
-  // publishable_key=pk_snd_other
   wrongKey:
     "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHJvZmlsZV9pZD1wcl8xLHB1Ymxpc2hhYmxlX2tleT1wa19zbmRfb3RoZXI=",
-  // no profile_id
   noProfile:
     "cGF5bWVudF9pZD1wYXlfMSxjbGllbnRfc2VjcmV0PXBheV8xX3NlY3JldF9hYmMscHVibGlzaGFibGVfa2V5PXBrX3NuZF8xMjM=", // gitleaks:allow
-  // client_secret=pay_77_secret_abc,profile_id=pr_1,publishable_key=pk_snd_123 (no payment_id)
   noPaymentId:
     "Y2xpZW50X3NlY3JldD1wYXlfNzdfc2VjcmV0X2FiYyxwcm9maWxlX2lkPXByXzEscHVibGlzaGFibGVfa2V5PXBrX3NuZF8xMjM=",
-  // justonefield
   noSeparator: "anVzdG9uZWZpZWxk",
 };
 

@@ -1,9 +1,5 @@
 #!/usr/bin/env node
-// Regenerates `src/generated/v1.ts` from the backend OpenAPI spec (doc 28 §7, doc 29 §7.4).
-//
-//   pnpm --filter @hyperswitch/wire generate                 # pinned tag from backend.json
-//   pnpm --filter @hyperswitch/wire generate 2026.12.04.0    # pin a new tag
-//   HS_BACKEND_DIR=../hyperswitch pnpm … generate            # local checkout (no pin change)
+// Regenerates `src/generated/v1.ts` from the backend OpenAPI spec.
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";

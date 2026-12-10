@@ -1,3 +1,4 @@
+// tsconfig preset for published library packages: declaration output, composite build.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "./base.json",

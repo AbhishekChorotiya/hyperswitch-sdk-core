@@ -1,3 +1,4 @@
+// Compiler options shared by every tsconfig preset.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {

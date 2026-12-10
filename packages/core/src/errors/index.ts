@@ -1,3 +1,4 @@
+// Public barrel for the errors folder.
 export {
   HYPER_ERROR_TYPES,
   type HyperErrorCode,

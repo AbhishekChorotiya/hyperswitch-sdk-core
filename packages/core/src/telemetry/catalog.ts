@@ -1,10 +1,8 @@
-/** OpenTelemetry severity text of a record (doc 08 §4). */
+// Every telemetry event name and its attribute shape, plus severity levels.
 export type TelemetrySeverity = "DEBUG" | "INFO" | "WARN" | "ERROR";
 
-/** OpenTelemetry `SeverityNumber` for each {@link TelemetrySeverity}. */
 export type TelemetrySeverityNumber = 5 | 9 | 13 | 17;
 
-/** Maps severity text to the OpenTelemetry severity number, which also orders the levels. */
 export const SEVERITY_NUMBERS: Readonly<Record<TelemetrySeverity, TelemetrySeverityNumber>> = {
   DEBUG: 5,
   INFO: 9,
@@ -12,11 +10,6 @@ export const SEVERITY_NUMBERS: Readonly<Record<TelemetrySeverity, TelemetrySever
   ERROR: 17,
 };
 
-/**
- * Element types as named in doc 07 §6.
- *
- * @remarks Replace with the public `ElementType` once it is authored in `public/`.
- */
 type TelemetryElementType =
   | "payment"
   | "expressCheckout"
@@ -31,15 +24,11 @@ interface WalletAttributes {
   "hyperswitch.wallet.type": string;
 }
 
-/** A rule id, form kind or rejected target root. */
 interface FormsIdAttributes {
   id: string;
 }
 
-/**
- * Every telemetry event and its attributes (doc 08 §5). Unknown events and wrong attributes
- * do not compile. Attribute values are enum-like strings, counts or durations, never data.
- */
+// SECURITY: attribute values are enum-like strings, counts or durations, never data.
 export interface TelemetryCatalog {
   "sdk.initialized": { "hyperswitch.options.keys": string[] };
   "session.state.changed": { "hyperswitch.session.from": string; "hyperswitch.session.to": string };
@@ -55,7 +44,7 @@ export interface TelemetryCatalog {
   "frame.handshake_failed": { "hyperswitch.runtime": string; reason: string };
   "http.client.request": {
     "http.request.method": string;
-    /** Route template such as `/payments/{payment_id}/confirm`, never the concrete URL. */
+    // route template, e.g. /payments/{payment_id}/confirm — never the concrete URL
     "url.template": string;
     "http.response.status_code"?: number;
     duration_ms: number;
@@ -108,21 +97,19 @@ export interface TelemetryCatalog {
   "forms.rule_unknown": FormsIdAttributes;
   "forms.kind_unknown": FormsIdAttributes;
   "forms.target_rejected": FormsIdAttributes;
-  /** Sampled. Never the field value. */
+  // SECURITY: never the field value.
   "forms.field_error_shown": { "hyperswitch.field.id": string; "error.type": string };
   "navigation.redirect": { reason: string };
   "security.message_rejected": { channel: string; type: string; reason: string };
   "security.host_origin_mismatch": { "hyperswitch.runtime": string };
-  /** Never the URL itself. */
+  // SECURITY: never the URL itself.
   "security.url_rejected": { context: string; reason: string };
   "integration.option_invalid": { option: string; reason: string };
   "integration.deprecated_used": { api: string };
   "workaround.applied": { name: string };
-  /** Enum values only, never data (doc 28 §3). */
+  // SECURITY: enum values only, never data.
   "contract.unknown_value": { location: string; value: string };
-  /** Same fields as the API readers' `ContractIssue` (`endpoint` is the endpoint id). */
   "contract.schema_mismatch": { endpoint: string; path: string };
-  /** Records dropped by the limits, by event name (doc 08 §7). */
   "telemetry.dropped": { counts: Record<string, number> };
   exception: {
     "exception.type": string;
@@ -131,5 +118,4 @@ export interface TelemetryCatalog {
   };
 }
 
-/** Name of a catalog event, `<domain>.<object>.<action>` (doc 04 §8). */
 export type TelemetryEventName = keyof TelemetryCatalog;

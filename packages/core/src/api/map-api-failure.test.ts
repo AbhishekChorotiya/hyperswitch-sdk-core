@@ -1,3 +1,4 @@
+// Tests for mapApiFailure and toHyperError.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "../errors/index.js";

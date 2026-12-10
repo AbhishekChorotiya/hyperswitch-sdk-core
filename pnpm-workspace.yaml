@@ -1,8 +1,8 @@
+# Workspace layout and the shared third-party version catalog.
 packages:
   - packages/*
   - tooling/*
 
-# Every third-party version is defined once, here (doc 29 §3.3).
 catalog:
   "@commitlint/cli": ^21.3.0
   "@commitlint/config-conventional": ^21.3.0
@@ -18,7 +18,7 @@ catalog:
   openapi-typescript: ^7.13.0
   prettier: ^3.10.2
   turbo: ^2.11.0
-  # typescript-eslint and API Extractor need the TS 6 compiler API (doc 29 §8).
+  # typescript-eslint and API Extractor need the TS 6 compiler API.
   typescript: ~6.0.3
   typescript-eslint: ^8.74.0
   uuid: ^14.0.3
@@ -30,7 +30,6 @@ catalog:
 
 catalogMode: strict
 
-# Supply chain (doc 09, doc 29 §4)
 minimumReleaseAge: 4320
 blockExoticSubdeps: true
 strictDepBuilds: true

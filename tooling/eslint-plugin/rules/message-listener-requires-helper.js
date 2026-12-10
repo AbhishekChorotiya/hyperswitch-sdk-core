@@ -1,3 +1,4 @@
+// Rule: window "message" listeners must go through the protocol helpers.
 import {
   allowedFilesSchema,
   createRule,
@@ -7,18 +8,9 @@ import {
   staticValue,
 } from "../utils.js";
 
-/** @import { TSESLint, TSESTree } from "@typescript-eslint/utils" */
-
 const GLOBAL_NAMES = new Set(["self", "globalThis"]);
 
-/**
- * Window `message` listeners must live in the protocol helpers, which check origin, source and
- * schema (doc 05, doc 09). Flags `addEventListener("message", …)` and `onmessage = …` when the
- * target is `window` (any identifier with that name), the global `self` or `globalThis`, or no
- * object at all (`addEventListener(…)` on the global scope). `MessagePort` listeners
- * (`port.onmessage`, `port.addEventListener`) are not flagged: a port is already a private,
- * authenticated channel.
- */
+// MessagePort listeners are not flagged: a port is already a private, authenticated channel.
 export const messageListenerRequiresHelper = createRule({
   name: "message-listener-requires-helper",
   meta: {
@@ -50,12 +42,6 @@ export const messageListenerRequiresHelper = createRule({
   },
 });
 
-/**
- * Whether `node` is `<window>.<name>` or the global `<name>`.
- * @param {Readonly<TSESLint.RuleContext<string, readonly unknown[]>>} context
- * @param {TSESTree.Node} node
- * @param {string} name
- */
 function isWindowListener(context, node, name) {
   if (node.type === "Identifier") return node.name === name && isGlobalReference(context, node);
   if (node.type !== "MemberExpression" || propertyName(context, node) !== name) return false;

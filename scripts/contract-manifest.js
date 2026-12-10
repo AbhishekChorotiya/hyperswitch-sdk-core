@@ -1,7 +1,5 @@
 #!/usr/bin/env node
-// Writes packages/wire/contract-manifest.json from the core readers (doc 28 §7).
-//   node scripts/contract-manifest.js           # write
-//   node scripts/contract-manifest.js --check   # fail when the committed file is stale (CI)
+// Writes packages/wire/contract-manifest.json from the core readers.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 

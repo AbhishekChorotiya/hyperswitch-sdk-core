@@ -1,3 +1,4 @@
+// Tests for createSessionEngine's load and error paths.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "../errors/index.js";

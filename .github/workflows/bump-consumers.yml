@@ -1,10 +1,6 @@
+# Opens/updates a PR in each consumer repo bumping its `core` submodule to this commit; needs
+# the secret CONSUMERS_TOKEN (Contents + Pull requests read/write) or the job is skipped.
 name: bump-consumers
-
-# After core `main` changes, opens (or updates) a PR in each consumer repo that moves its `core`
-# submodule to this commit. The consumer's CI tests it before anyone merges (doc 29 §3.2).
-#
-# Needs the secret CONSUMERS_TOKEN: a fine-grained token with "Contents" and "Pull requests"
-# read/write on the consumer repos. Without it the job is skipped.
 
 on:
   push:
@@ -25,7 +21,6 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Add the React Native repo here once it uses the submodule.
         repository: [AbhishekChorotiya/hyperswitch-web-sdk]
     env:
       HAS_TOKEN: ${{ secrets.CONSUMERS_TOKEN != '' }}

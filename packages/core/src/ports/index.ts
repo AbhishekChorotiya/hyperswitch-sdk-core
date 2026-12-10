@@ -1,3 +1,4 @@
+// Public barrel for the ports folder.
 export type { ClockPort, TimerHandle } from "./clock.js";
 export type { BrowserInfo, DevicePort } from "./device.js";
 export type { HttpPort, HttpRequest, HttpResponse } from "./http.js";

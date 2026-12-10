@@ -1,7 +1,5 @@
+# Regenerates @hyperswitch/wire from the latest backend release and opens a PR.
 name: wire-sync
-
-# Regenerates @hyperswitch/wire from the latest backend release and opens a PR (doc 28 §7).
-# Typecheck failures in that PR name every SDK wire type that no longer matches the spec.
 
 on:
   schedule:
@@ -42,7 +40,6 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - run: pnpm --filter @hyperswitch/wire generate "${{ steps.tag.outputs.tag }}"
       - run: pnpm exec prettier --write packages/wire/backend.json
-      # The manifest records the pinned backend tag.
       - run: pnpm contract
       - name: Typecheck against the new types
         id: typecheck
@@ -57,7 +54,7 @@ jobs:
               echo "Typecheck passes: the SDK's wire types still match the spec."
             else
               echo "**Typecheck fails.** Each error names a field that differs from the spec,"
-              echo "or a \`…NotInSpec\` entry to add or remove (doc 28 §3):"
+              echo "or a \`…NotInSpec\` entry to add or remove:"
               echo
               echo '```'
               grep -E "error TS" typecheck.log | head -50

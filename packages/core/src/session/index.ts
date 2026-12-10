@@ -1,3 +1,4 @@
+// Public barrel for the session folder.
 export type { ConfirmOptions, ConfirmResult, SecureInputProvider } from "./confirm.js";
 export {
   createSessionEngine,

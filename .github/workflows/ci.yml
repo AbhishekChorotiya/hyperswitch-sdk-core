@@ -1,3 +1,4 @@
+# Lints, typechecks, tests and secret-scans every PR and push to main.
 name: ci
 
 on:
@@ -30,7 +31,6 @@ jobs:
       - run: pnpm exec eslint .
       - run: pnpm exec turbo run typecheck lint test --affected
       - run: pnpm knip
-      # The manifest is generated from the readers (doc 28 §7).
       - run: pnpm contract:check
 
   secrets:

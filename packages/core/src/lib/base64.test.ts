@@ -1,3 +1,4 @@
+// Tests for decodeBase64Ascii.
 import { describe, expect, it } from "vitest";
 
 import { decodeBase64Ascii } from "./base64.js";
@@ -29,7 +30,6 @@ describe("decodeBase64Ascii", () => {
   });
 
   it("rejects bytes outside ASCII", () => {
-    // "é" in UTF-8 is 0xC3 0xA9.
     expect(decodeBase64Ascii("w6k=")).toBeUndefined();
   });
 });

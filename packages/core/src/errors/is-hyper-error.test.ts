@@ -1,3 +1,4 @@
+// Tests for isHyperError's runtime shape check.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "./integration-error.js";

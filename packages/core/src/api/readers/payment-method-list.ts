@@ -1,3 +1,4 @@
+// Wire-to-domain reader for E1: the payment summary and its available payment methods.
 import * as z from "zod";
 
 import {
@@ -15,9 +16,6 @@ import type {
 import { readTimestamp } from "./timestamp.js";
 import { type ContractReporter, issuePath, readEnum } from "./tolerant.js";
 
-// E1 `GET /payments/{payment_id}/client` (doc 10 §E1). Reads only the fields the SDK uses;
-// unknown fields are dropped and unknown enum values fall back (doc 28 §3).
-
 const methodSchema = z.object({
   payment_method: z.string(),
   payment_method_type: z.string(),
@@ -27,7 +25,7 @@ const methodSchema = z.object({
   customer_acceptance_support: z.string(),
 });
 
-/** E1 reader schema; also exported into `contract-manifest.json`. */
+// Also exported into contract-manifest.json.
 export const paymentMethodListSchema: z.ZodType<ClientPaymentMethodsListWire> = z.object({
   payment_methods_enabled: z.array(methodSchema),
   intent_data: z.object({
@@ -49,7 +47,7 @@ export interface PaymentMethodList {
   readonly paymentMethods: readonly AvailablePaymentMethod[];
 }
 
-/** Wire → domain for E1. Returns `undefined` (and reports) when the response is unusable. */
+// Returns undefined (and reports) when the response is unusable.
 export function readPaymentMethodList(
   body: unknown,
   report: ContractReporter,
@@ -101,7 +99,7 @@ const SAVE_SUPPORT = {
 } as const satisfies Record<string, AvailablePaymentMethod["saveSupport"]>;
 const SAVE_SUPPORT_VALUES = Object.keys(SAVE_SUPPORT) as (keyof typeof SAVE_SUPPORT)[];
 
-// `link_wallet` and `collect_otp` have no SDK flow yet (doc 23); they are left out on purpose.
+// `link_wallet` and `collect_otp` have no SDK flow yet; they are left out on purpose.
 const EXPERIENCES = {
   redirect_to_url: "redirect",
   invoke_sdk_client: "sdk",
@@ -143,7 +141,7 @@ function toAvailableMethod(
   };
 }
 
-/** `credit` and `debit` become one `card` entry with the networks of both. */
+// `credit` and `debit` become one `card` entry with the networks of both.
 function mergeCardTypes(methods: readonly AvailablePaymentMethod[]): AvailablePaymentMethod[] {
   const cards = methods.filter((method) => method.type === "card");
   const others = methods.filter((method) => method.type !== "card");
