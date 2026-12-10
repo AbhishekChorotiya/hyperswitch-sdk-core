@@ -1,4 +1,4 @@
-// Shared AST helpers for the hyperswitch ESLint rules.
+// Shared AST helpers for the OpenPurchase ESLint rules.
 import { posix } from "node:path";
 
 import { ASTUtils, ESLintUtils } from "@typescript-eslint/utils";

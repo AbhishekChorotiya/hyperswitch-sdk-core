@@ -1,4 +1,4 @@
-// tsconfig for @hyperswitch/core: type checks only, platform-neutral (no DOM/Node lib).
+// tsconfig for @openpurchase/core: type checks only, platform-neutral (no DOM/Node lib).
 {
   "extends": "@repo/tsconfig/core.json"
 }

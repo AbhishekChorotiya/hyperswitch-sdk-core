@@ -6,7 +6,7 @@ import type {
   ErrorResponseWire,
   PaymentsResponseNotInSpec,
   PaymentsResponseWire,
-} from "@hyperswitch/core/api";
+} from "@openpurchase/core/api";
 
 import type { CheckSchema, Expect } from "../compare.js";
 import type { SpecResponse, SpecSchemas } from "../spec.js";

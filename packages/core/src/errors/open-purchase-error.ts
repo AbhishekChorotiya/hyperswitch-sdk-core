@@ -1,12 +1,12 @@
-// The HyperError shape: an expected failure returned as data.
-import type { HyperErrorCode, HyperErrorType } from "./codes.js";
+// The OpenPurchaseError shape: an expected failure returned as data.
+import type { OpenPurchaseErrorCode, OpenPurchaseErrorType } from "./codes.js";
 
 /** Expected failure (decline, validation problem, expiry). Returned as data, never thrown. */
-export interface HyperError {
+export interface OpenPurchaseError {
   /** Broad category, for choosing how to react. */
-  readonly type: HyperErrorType;
+  readonly type: OpenPurchaseErrorType;
   /** Stable; switch on this, never on `message`. */
-  readonly code: HyperErrorCode;
+  readonly code: OpenPurchaseErrorCode;
   /** Localized, customer-safe text. */
   readonly message: string;
   /** Field that failed validation. */

@@ -1,8 +1,8 @@
 // Maps a failed API call to what the flow should do next.
 import {
   HYPER_ERROR_TYPES,
-  type HyperError,
-  type HyperErrorCode,
+  type OpenPurchaseError,
+  type OpenPurchaseErrorCode,
   IntegrationError,
   type IntegrationErrorCode,
 } from "../errors/index.js";
@@ -10,15 +10,17 @@ import { type ApiResponse, ApiTransportError } from "./http/api-client.js";
 import { readBackendErrorCode } from "./readers/api-error.js";
 
 export type ApiFailure =
-  | { readonly kind: "error"; readonly error: HyperError }
+  | { readonly kind: "error"; readonly error: OpenPurchaseError }
   | { readonly kind: "integration"; readonly error: IntegrationError }
   // reconcile: the payment moved on elsewhere (e.g. another tab confirmed it); retrieve and continue.
   | { readonly kind: "reconcile"; readonly backendCode: string };
 
-export type ErrorMessages = (code: HyperErrorCode) => string;
+export type ErrorMessages = (code: OpenPurchaseErrorCode) => string;
 
 type Mapping =
-  HyperErrorCode | "reconcile" | { readonly integration: readonly [IntegrationErrorCode, string] };
+  | OpenPurchaseErrorCode
+  | "reconcile"
+  | { readonly integration: readonly [IntegrationErrorCode, string] };
 
 const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_01: {
@@ -43,11 +45,11 @@ const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_39: "payment_method_unavailable",
 };
 
-export function toHyperError(
-  code: HyperErrorCode,
+export function toOpenPurchaseError(
+  code: OpenPurchaseErrorCode,
   messages: ErrorMessages,
   extra: { isRetryable?: boolean; backendCode?: string; requestId?: string | undefined } = {},
-): HyperError {
+): OpenPurchaseError {
   const { isRetryable = false, backendCode, requestId } = extra;
   return {
     type: HYPER_ERROR_TYPES[code],
@@ -64,21 +66,24 @@ export function mapApiFailure(
   failure: ApiResponse | ApiTransportError,
   messages: ErrorMessages,
 ): ApiFailure {
-  const hyper = (code: HyperErrorCode, extra?: Parameters<typeof toHyperError>[2]): ApiFailure => ({
+  const asError = (
+    code: OpenPurchaseErrorCode,
+    extra?: Parameters<typeof toOpenPurchaseError>[2],
+  ): ApiFailure => ({
     kind: "error",
-    error: toHyperError(code, messages, extra),
+    error: toOpenPurchaseError(code, messages, extra),
   });
 
   if (failure instanceof ApiTransportError) {
-    return hyper(failure.reason === "timeout" ? "network_timeout" : "network_offline", {
+    return asError(failure.reason === "timeout" ? "network_timeout" : "network_offline", {
       isRetryable: true,
     });
   }
 
   const { status, requestId } = failure;
-  if (status >= 500) return hyper("internal_error", { isRetryable: true, requestId });
+  if (status >= 500) return asError("internal_error", { isRetryable: true, requestId });
   const code = readBackendErrorCode(failure.body);
-  if (code === undefined) return hyper("api_unexpected_response", { requestId });
+  if (code === undefined) return asError("api_unexpected_response", { requestId });
 
   const mapped = Object.hasOwn(BY_BACKEND_CODE, code) ? BY_BACKEND_CODE[code] : undefined;
   if (mapped === "reconcile") return { kind: "reconcile", backendCode: code };
@@ -86,8 +91,8 @@ export function mapApiFailure(
     const [integrationCode, message] = mapped.integration;
     return { kind: "integration", error: new IntegrationError(integrationCode, message) };
   }
-  if (mapped !== undefined) return hyper(mapped, { backendCode: code, requestId });
+  if (mapped !== undefined) return asError(mapped, { backendCode: code, requestId });
   // Connector errors, and codes newer than this SDK.
-  if (code.startsWith("CE_")) return hyper("payment_failed", { backendCode: code, requestId });
-  return hyper("api_unexpected_response", { backendCode: code, requestId });
+  if (code.startsWith("CE_")) return asError("payment_failed", { backendCode: code, requestId });
+  return asError("api_unexpected_response", { backendCode: code, requestId });
 }

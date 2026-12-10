@@ -1,4 +1,4 @@
-// tsconfig for @hyperswitch/wire: type checks only, nothing is built or published.
+// tsconfig for @openpurchase/hyperswitch-wire: type checks only, nothing is built or published.
 {
   "extends": "@repo/tsconfig/core.json",
   "include": ["src", "../core/src/platform-globals.d.ts"]

@@ -21,7 +21,7 @@ type TelemetryElementType =
   | "address";
 
 interface WalletAttributes {
-  "hyperswitch.wallet.type": string;
+  "openpurchase.wallet.type": string;
 }
 
 interface FormsIdAttributes {
@@ -30,18 +30,24 @@ interface FormsIdAttributes {
 
 // SECURITY: attribute values are enum-like strings, counts or durations, never data.
 export interface TelemetryCatalog {
-  "sdk.initialized": { "hyperswitch.options.keys": string[] };
-  "session.state.changed": { "hyperswitch.session.from": string; "hyperswitch.session.to": string };
+  "sdk.initialized": { "openpurchase.options.keys": string[] };
+  "session.state.changed": {
+    "openpurchase.session.from": string;
+    "openpurchase.session.to": string;
+  };
   "session.expired": { reason: "timer" | "backend" };
   "session.ready": {
-    "hyperswitch.payment_method.count": number;
-    "hyperswitch.saved_method.count": number;
+    "openpurchase.payment_method.count": number;
+    "openpurchase.saved_method.count": number;
     duration_ms: number;
   };
-  "element.mounted": { "hyperswitch.element.type": TelemetryElementType };
-  "element.ready": { "hyperswitch.element.type": TelemetryElementType; duration_ms: number };
-  "element.load_failed": { "hyperswitch.element.type": TelemetryElementType; "error.type": string };
-  "frame.handshake_failed": { "hyperswitch.runtime": string; reason: string };
+  "element.mounted": { "openpurchase.element.type": TelemetryElementType };
+  "element.ready": { "openpurchase.element.type": TelemetryElementType; duration_ms: number };
+  "element.load_failed": {
+    "openpurchase.element.type": TelemetryElementType;
+    "error.type": string;
+  };
+  "frame.handshake_failed": { "openpurchase.runtime": string; reason: string };
   "http.client.request": {
     "http.request.method": string;
     // route template, e.g. /payments/{payment_id}/confirm — never the concrete URL
@@ -49,46 +55,50 @@ export interface TelemetryCatalog {
     "http.response.status_code"?: number;
     duration_ms: number;
     "error.type"?: string;
-    "hyperswitch.backend.code"?: string;
+    "openpurchase.backend.code"?: string;
   };
   "user.payment_method.selected": {
-    "hyperswitch.payment_method.type": string;
+    "openpurchase.payment_method.type": string;
     source: "list" | "saved" | "wallet";
   };
-  "user.form.first_interaction": { "hyperswitch.element.type": TelemetryElementType };
+  "user.form.first_interaction": { "openpurchase.element.type": TelemetryElementType };
   "payment.confirm.started": {
-    "hyperswitch.payment_method.type": string;
+    "openpurchase.payment_method.type": string;
     trigger: "merchant" | "wallet" | "headless";
   };
   "payment.flow.transition": { from: string; to: string };
   "payment.confirm.completed": {
-    "hyperswitch.payment.status": string;
+    "openpurchase.payment.status": string;
     duration_ms: number;
-    "hyperswitch.next_actions": string[];
+    "openpurchase.next_actions": string[];
   };
   "payment.confirm.failed": { "error.type": string; duration_ms: number };
-  "next_action.received": { "hyperswitch.next_action.type": string };
+  "next_action.received": { "openpurchase.next_action.type": string };
   "next_action.presented": {
-    "hyperswitch.next_action.type": string;
+    "openpurchase.next_action.type": string;
     presenter: "overlay" | "merchant" | "native" | "navigation";
   };
   "next_action.completed": {
-    "hyperswitch.next_action.type": string;
+    "openpurchase.next_action.type": string;
     outcome: string;
     duration_ms: number;
   };
-  "next_action.unsupported": { "hyperswitch.next_action.type": string };
+  "next_action.unsupported": { "openpurchase.next_action.type": string };
   "three_ds.method.completed": { indicator: "Y" | "N" | "U"; duration_ms: number };
   "three_ds.authentication.completed": { trans_status: string; challenged: boolean };
   "three_ds.challenge.completed": { duration_ms: number };
   "poll.completed": { kind: string; attempts: number; outcome: string };
-  "wallet.availability": { "hyperswitch.wallet.type": string; available: boolean; reason?: string };
+  "wallet.availability": {
+    "openpurchase.wallet.type": string;
+    available: boolean;
+    reason?: string;
+  };
   "wallet.sheet.opened": WalletAttributes;
   "wallet.sheet.cancelled": WalletAttributes;
   "wallet.sheet.authorized": WalletAttributes;
   "wallet.script.load_failed": WalletAttributes;
   "forms.schema_compiled": {
-    "hyperswitch.payment_method.type": string;
+    "openpurchase.payment_method.type": string;
     field_count: number;
     duration_ms: number;
     sources: string[];
@@ -98,10 +108,10 @@ export interface TelemetryCatalog {
   "forms.kind_unknown": FormsIdAttributes;
   "forms.target_rejected": FormsIdAttributes;
   // SECURITY: never the field value.
-  "forms.field_error_shown": { "hyperswitch.field.id": string; "error.type": string };
+  "forms.field_error_shown": { "openpurchase.field.id": string; "error.type": string };
   "navigation.redirect": { reason: string };
   "security.message_rejected": { channel: string; type: string; reason: string };
-  "security.host_origin_mismatch": { "hyperswitch.runtime": string };
+  "security.host_origin_mismatch": { "openpurchase.runtime": string };
   // SECURITY: never the URL itself.
   "security.url_rejected": { context: string; reason: string };
   "integration.option_invalid": { option: string; reason: string };

@@ -1,5 +1,5 @@
 // Checks that every endpoint the SDK calls exists in the pinned backend spec.
-import type { ENDPOINTS, EndpointsNotInSpec } from "@hyperswitch/core/api";
+import type { ENDPOINTS, EndpointsNotInSpec } from "@openpurchase/core/api";
 
 import type { CheckListed, Expect } from "../compare.js";
 import type { SpecRoute } from "../spec.js";

@@ -1,4 +1,4 @@
-// ESLint config for @hyperswitch/core: base rules, platform-neutral restrictions, layer boundaries.
+// ESLint config for @openpurchase/core: base rules, platform-neutral restrictions, layer boundaries.
 import { boundaries, createConfig, platformNeutral } from "@repo/eslint-config";
 
 const lowerLayers = ["public", "errors", "lib", "ports", "domain"];

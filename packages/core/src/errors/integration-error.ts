@@ -2,7 +2,7 @@
 import type { IntegrationErrorCode } from "./codes.js";
 
 const DOCS_URL = "https://docs.hyperswitch.io/sdk/errors";
-const BRAND = Symbol.for("hyperswitch.IntegrationError");
+const BRAND = Symbol.for("openpurchase.IntegrationError");
 
 /** Mistake in the merchant's integration. Thrown (sync) or rejected (async), never returned. */
 export class IntegrationError extends Error {

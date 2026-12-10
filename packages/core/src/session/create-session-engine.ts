@@ -5,9 +5,9 @@ import {
   createV1Gateway,
   type CredentialInput,
   parseCredential,
-  toHyperError,
+  toOpenPurchaseError,
 } from "../api/index.js";
-import { ERROR_MESSAGES_EN, type HyperErrorCode } from "../errors/index.js";
+import { ERROR_MESSAGES_EN, type OpenPurchaseErrorCode } from "../errors/index.js";
 import { err, ok, type Result } from "../lib/index.js";
 import type { ClockPort, DevicePort, HttpPort } from "../ports/index.js";
 import type { SessionState } from "../public/index.js";
@@ -50,7 +50,7 @@ export async function createSessionEngine(
   const { ports, logger } = config;
   const credential = parseCredential(config.credential, { publishableKey: config.publishableKey });
   const startedAt = ports.clock.now();
-  const messages = (code: HyperErrorCode): string => ERROR_MESSAGES_EN[code];
+  const messages = (code: OpenPurchaseErrorCode): string => ERROR_MESSAGES_EN[code];
   const gateway = createV1Gateway({
     baseUrl: config.apiBaseUrl,
     publishableKey: config.publishableKey,
@@ -79,7 +79,7 @@ export async function createSessionEngine(
     return err(
       failure?.kind === "error"
         ? failure.error
-        : toHyperError("internal_error", messages, { isRetryable: true }),
+        : toOpenPurchaseError("internal_error", messages, { isRetryable: true }),
     );
   }
 
@@ -100,8 +100,8 @@ export async function createSessionEngine(
     logger.log("session.expired", { reason: "backend" }, "WARN");
   } else {
     logger.log("session.ready", {
-      "hyperswitch.payment_method.count": loaded.list?.paymentMethods.length ?? 0,
-      "hyperswitch.saved_method.count": 0,
+      "openpurchase.payment_method.count": loaded.list?.paymentMethods.length ?? 0,
+      "openpurchase.saved_method.count": 0,
       duration_ms: ports.clock.now() - startedAt,
     });
   }
@@ -119,8 +119,8 @@ export async function createSessionEngine(
         logger.log("session.expired", { reason }, "WARN");
       }
       logger.log("session.state.changed", {
-        "hyperswitch.session.from": safe(previous.state),
-        "hyperswitch.session.to": safe(next),
+        "openpurchase.session.from": safe(previous.state),
+        "openpurchase.session.to": safe(next),
       });
     }
     store.write({ ...previous, state: next, payment });

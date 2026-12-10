@@ -3,7 +3,7 @@ import {
   type ApiFailure,
   type PaymentsGateway,
   type PaymentUpdate,
-  toHyperError,
+  toOpenPurchaseError,
 } from "../api/index.js";
 import {
   type CardDetails,
@@ -11,7 +11,11 @@ import {
   isTerminalPaymentStatus,
   type PaymentSummary,
 } from "../domain/index.js";
-import { type HyperError, type HyperErrorCode, IntegrationError } from "../errors/index.js";
+import {
+  type OpenPurchaseError,
+  type OpenPurchaseErrorCode,
+  IntegrationError,
+} from "../errors/index.js";
 import { type Backoff, err, type Result, retry, type Sensitive } from "../lib/index.js";
 import type { ClockPort, DevicePort } from "../ports/index.js";
 import { type Logger, safe } from "../telemetry/index.js";
@@ -36,7 +40,7 @@ export type ConfirmResult =
   | {
       readonly status: "failed" | "requires_payment_method" | "expired" | "unknown";
       readonly payment: PaymentSummary;
-      readonly error: HyperError;
+      readonly error: OpenPurchaseError;
     };
 
 export interface ConfirmDeps {
@@ -46,7 +50,7 @@ export interface ConfirmDeps {
   readonly secureInput: SecureInputProvider | undefined;
   readonly device: DevicePort;
   readonly clock: ClockPort;
-  readonly messages: (code: HyperErrorCode) => string;
+  readonly messages: (code: OpenPurchaseErrorCode) => string;
   readonly logger: Logger;
 }
 
@@ -75,7 +79,7 @@ export async function runConfirm(
     throw new IntegrationError("session_destroyed", "confirm(): the session was destroyed.");
   }
   if (state === "expired") {
-    return { status: "expired", payment, error: toHyperError("session_expired", messages) };
+    return { status: "expired", payment, error: toOpenPurchaseError("session_expired", messages) };
   }
   // A completed payment returns its result again without an API call, so a double click is safe.
   if (state === "completed") return toResult(payment, undefined, messages);
@@ -86,7 +90,7 @@ export async function runConfirm(
   const startedAt = clock.now();
   send({ type: "flow.start" });
   logger.log("payment.confirm.started", {
-    "hyperswitch.payment_method.type": safe("card"),
+    "openpurchase.payment_method.type": safe("card"),
     trigger: "headless",
   });
   let result: ConfirmResult;
@@ -106,9 +110,9 @@ export async function runConfirm(
   const durationMs = clock.now() - startedAt;
   if (result.error === undefined) {
     logger.log("payment.confirm.completed", {
-      "hyperswitch.payment.status": safe(result.status),
+      "openpurchase.payment.status": safe(result.status),
       duration_ms: durationMs,
-      "hyperswitch.next_actions": [],
+      "openpurchase.next_actions": [],
     });
   } else {
     logger.log(
@@ -139,7 +143,7 @@ export async function runConfirm(
       return {
         status: "unknown",
         payment,
-        error: toHyperError("payment_outcome_unknown", messages),
+        error: toOpenPurchaseError("payment_outcome_unknown", messages),
       };
     }
     const isExpired = failure.error.code === "session_expired";
@@ -150,7 +154,7 @@ export async function runConfirm(
   async function reconcile(): Promise<Result<PaymentUpdate, ApiFailure>> {
     const unknown = err({
       kind: "error" as const,
-      error: toHyperError("payment_outcome_unknown", messages),
+      error: toOpenPurchaseError("payment_outcome_unknown", messages),
     });
     try {
       const retrieved = await retry(
@@ -173,7 +177,7 @@ export async function runConfirm(
 function toResult(
   payment: PaymentSummary,
   update: PaymentUpdate | undefined,
-  messages: (code: HyperErrorCode) => string,
+  messages: (code: OpenPurchaseErrorCode) => string,
 ): ConfirmResult {
   switch (classifyPaymentStatus(payment.status)) {
     case "succeeded": {
@@ -193,20 +197,24 @@ function toResult(
       };
     }
     case "closed": {
-      return { status: "expired", payment, error: toHyperError("session_expired", messages) };
+      return {
+        status: "expired",
+        payment,
+        error: toOpenPurchaseError("session_expired", messages),
+      };
     }
     case "action_required": {
       return {
         status: "failed",
         payment,
-        error: toHyperError("next_action_unsupported", messages),
+        error: toOpenPurchaseError("next_action_unsupported", messages),
       };
     }
     case "unconfirmed": {
       return {
         status: "failed",
         payment,
-        error: toHyperError("api_unexpected_response", messages),
+        error: toOpenPurchaseError("api_unexpected_response", messages),
       };
     }
   }
@@ -214,10 +222,10 @@ function toResult(
 
 function declined(
   update: PaymentUpdate | undefined,
-  messages: (code: HyperErrorCode) => string,
-): HyperError {
+  messages: (code: OpenPurchaseErrorCode) => string,
+): OpenPurchaseError {
   return {
-    ...toHyperError("card_declined", messages),
+    ...toOpenPurchaseError("card_declined", messages),
     ...(update?.declineMessage !== undefined && { message: update.declineMessage }),
     ...(update?.declineCode !== undefined && { declineCode: update.declineCode }),
   };

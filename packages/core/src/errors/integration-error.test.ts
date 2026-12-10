@@ -15,7 +15,7 @@ describe("IntegrationError", () => {
   });
 
   it("recognizes instances from another bundle through the global brand", () => {
-    const foreign = Object.defineProperty({}, Symbol.for("hyperswitch.IntegrationError"), {
+    const foreign = Object.defineProperty({}, Symbol.for("openpurchase.IntegrationError"), {
       value: true,
     });
     expect(foreign instanceof IntegrationError).toBe(true);

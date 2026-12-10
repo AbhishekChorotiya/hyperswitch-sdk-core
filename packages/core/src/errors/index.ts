@@ -1,11 +1,11 @@
 // Public barrel for the errors folder.
 export {
   HYPER_ERROR_TYPES,
-  type HyperErrorCode,
-  type HyperErrorType,
+  type OpenPurchaseErrorCode,
+  type OpenPurchaseErrorType,
   type IntegrationErrorCode,
 } from "./codes.js";
-export type { HyperError } from "./hyper-error.js";
+export type { OpenPurchaseError } from "./open-purchase-error.js";
 export { IntegrationError } from "./integration-error.js";
-export { isHyperError } from "./is-hyper-error.js";
+export { isOpenPurchaseError } from "./is-open-purchase-error.js";
 export { ERROR_MESSAGES_EN } from "./messages-en.js";

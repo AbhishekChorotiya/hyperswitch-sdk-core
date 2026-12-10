@@ -1,5 +1,5 @@
 {
-  "name": "@hyperswitch/wire",
+  "name": "@openpurchase/hyperswitch-wire",
   "version": "0.0.0",
   "private": true,
   "description": "Checks the SDK's hand-written backend wire types against the pinned backend OpenAPI spec",
@@ -11,7 +11,7 @@
     "lint": "eslint ."
   },
   "devDependencies": {
-    "@hyperswitch/core": "workspace:*",
+    "@openpurchase/core": "workspace:*",
     "@repo/eslint-config": "workspace:*",
     "@repo/tsconfig": "workspace:*",
     "eslint": "catalog:",

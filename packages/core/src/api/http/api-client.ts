@@ -12,6 +12,7 @@ import { type EndpointId, ENDPOINTS, type EndpointSpec } from "./endpoints.js";
 
 export interface ClientInfo {
   readonly version: string;
+  // Sent as X-Client-Source; the Hyperswitch backend stores it as `client_source` (doc 10), so it keeps its value.
   readonly source: "hyperswitch-web" | "hyperswitch-rn";
   readonly platform: "web" | "ios" | "android";
   // Resolved SDK locale (BCP 47); the backend translates unified_message with it.

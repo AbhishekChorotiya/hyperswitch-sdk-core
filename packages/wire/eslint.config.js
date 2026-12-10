@@ -1,4 +1,4 @@
-// ESLint config for @hyperswitch/wire: base rules plus platform-neutral restrictions.
+// ESLint config for @openpurchase/hyperswitch-wire: base rules plus platform-neutral restrictions.
 import { createConfig, platformNeutral } from "@repo/eslint-config";
 
 export default [

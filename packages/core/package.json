@@ -1,8 +1,8 @@
 {
-  "name": "@hyperswitch/core",
+  "name": "@openpurchase/core",
   "version": "0.0.0",
   "private": true,
-  "description": "Hyperswitch SDK core: platform-neutral session engine, API contract layer and public types. Used as a git submodule by the web and React Native SDKs.",
+  "description": "OpenPurchase SDK core: platform-neutral session engine, API contract layer and public types. Used as a git submodule by the web and React Native SDKs.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

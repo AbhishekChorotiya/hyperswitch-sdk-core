@@ -120,7 +120,7 @@ describe("createSessionEngine", () => {
     result.value.destroy();
   });
 
-  it("returns the HyperError for an unexpected backend response", async () => {
+  it("returns the OpenPurchaseError for an unexpected backend response", async () => {
     const { config } = engineConfig(() => json(400, "nonsense"));
     const result = await createSessionEngine(config);
     if (result.ok) throw new Error("expected a failure");

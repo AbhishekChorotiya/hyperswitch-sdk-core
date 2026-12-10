@@ -1,4 +1,4 @@
-# Regenerates @hyperswitch/wire from the latest backend release and opens a PR.
+# Regenerates @openpurchase/hyperswitch-wire from the latest backend release and opens a PR.
 name: wire-sync
 
 on:
@@ -38,7 +38,7 @@ jobs:
         run: |
           tag="${INPUT_TAG:-$(gh release view --repo juspay/hyperswitch --json tagName --jq .tagName)}"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - run: pnpm --filter @hyperswitch/wire generate "${{ steps.tag.outputs.tag }}"
+      - run: pnpm --filter @openpurchase/hyperswitch-wire generate "${{ steps.tag.outputs.tag }}"
       - run: pnpm exec prettier --write packages/wire/backend.json
       - run: pnpm contract
       - name: Typecheck against the new types
@@ -48,7 +48,7 @@ jobs:
       - name: Write PR body
         run: |
           {
-            echo "Regenerated \`@hyperswitch/wire\` from \`juspay/hyperswitch@${{ steps.tag.outputs.tag }}\`."
+            echo "Regenerated \`@openpurchase/hyperswitch-wire\` from \`juspay/hyperswitch@${{ steps.tag.outputs.tag }}\`."
             echo
             if [ "${{ steps.typecheck.outcome }}" = "success" ]; then
               echo "Typecheck passes: the SDK's wire types still match the spec."

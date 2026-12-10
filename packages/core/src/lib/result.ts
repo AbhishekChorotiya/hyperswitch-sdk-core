@@ -1,7 +1,7 @@
 // The Result type for operations that can fail in an expected way.
-import type { HyperError } from "../errors/index.js";
+import type { OpenPurchaseError } from "../errors/index.js";
 
-export type Result<T, E = HyperError> = Ok<T> | Err<E>;
+export type Result<T, E = OpenPurchaseError> = Ok<T> | Err<E>;
 
 export interface Ok<T> {
   readonly ok: true;

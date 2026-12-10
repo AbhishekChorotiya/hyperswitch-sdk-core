@@ -1,4 +1,4 @@
-// Public merchant-facing types, authored once and re-exported by `@hyperswitch/hyper-js`.
+// Public merchant-facing types, authored once and re-exported by `@openpurchase/js`.
 export type {
   AvailablePaymentMethod,
   PaymentExperience,
@@ -7,12 +7,12 @@ export type {
   PaymentSummary,
 } from "../domain/index.js";
 export {
-  type HyperError,
-  type HyperErrorCode,
-  type HyperErrorType,
+  type OpenPurchaseError,
+  type OpenPurchaseErrorCode,
+  type OpenPurchaseErrorType,
   IntegrationError,
   type IntegrationErrorCode,
-  isHyperError,
+  isOpenPurchaseError,
 } from "../errors/index.js";
-export type { Hyper, HyperFactory, HyperOptions } from "./hyper.js";
+export type { OpenPurchase, OpenPurchaseFactory, OpenPurchaseOptions } from "./open-purchase.js";
 export type { PaymentSession, PaymentSessionOptions, SessionState } from "./payment-session.js";

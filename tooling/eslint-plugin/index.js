@@ -1,4 +1,4 @@
-// Registers the custom hyperswitch ESLint rules and the "recommended" config.
+// Registers the custom OpenPurchase ESLint rules and the "recommended" config.
 import { messageListenerRequiresHelper } from "./rules/message-listener-requires-helper.js";
 import { navigationOnlyInLoader } from "./rules/navigation-only-in-loader.js";
 import { noHtmlSinks } from "./rules/no-html-sinks.js";
@@ -22,13 +22,13 @@ export const plugin = {
 // `message-listener-requires-helper` allows no file by default; set `allowedFiles` per package.
 export const configs = {
   recommended: {
-    name: "hyperswitch/recommended",
-    plugins: { hyperswitch: plugin },
+    name: "openpurchase/recommended",
+    plugins: { openpurchase: plugin },
     rules: {
-      "hyperswitch/no-wildcard-target-origin": "error",
-      "hyperswitch/no-html-sinks": "error",
-      "hyperswitch/message-listener-requires-helper": "error",
-      "hyperswitch/workaround-requires-docs": "error",
+      "openpurchase/no-wildcard-target-origin": "error",
+      "openpurchase/no-html-sinks": "error",
+      "openpurchase/message-listener-requires-helper": "error",
+      "openpurchase/workaround-requires-docs": "error",
     },
   },
 };

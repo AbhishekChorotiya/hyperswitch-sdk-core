@@ -2,7 +2,7 @@
 import { fileURLToPath } from "node:url";
 
 import js from "@eslint/js";
-import { configs as hyperswitchConfigs } from "@repo/eslint-plugin";
+import { configs as openpurchaseConfigs } from "@repo/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
 import boundariesPlugin from "eslint-plugin-boundaries";
@@ -46,7 +46,7 @@ export function createConfig({ tsconfigRootDir }) {
     js.configs.recommended,
     tseslint.configs.strictTypeChecked,
     tseslint.configs.stylisticTypeChecked,
-    hyperswitchConfigs.recommended,
+    openpurchaseConfigs.recommended,
     {
       languageOptions: {
         parserOptions: { projectService: true, tsconfigRootDir },

@@ -324,7 +324,7 @@ importers:
 
   packages/wire:
     devDependencies:
-      '@hyperswitch/core':
+      '@openpurchase/core':
         specifier: workspace:*
         version: link:../core
       '@repo/eslint-config':

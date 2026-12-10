@@ -11,7 +11,7 @@ import {
   type ApiFailure,
   type ErrorMessages,
   mapApiFailure,
-  toHyperError,
+  toOpenPurchaseError,
 } from "./map-api-failure.js";
 import { type PaymentUpdate, readPayment } from "./readers/payment.js";
 import { type PaymentMethodList, readPaymentMethodList } from "./readers/payment-method-list.js";
@@ -52,7 +52,7 @@ export function createV1Gateway(config: PaymentsGatewayConfig): PaymentsGateway 
     const { requestId } = response;
     return err({
       kind: "error",
-      error: toHyperError("api_unexpected_response", messages, { requestId }),
+      error: toOpenPurchaseError("api_unexpected_response", messages, { requestId }),
     });
   };
 

@@ -60,7 +60,7 @@ function parseSdkAuthorization(token: string, publishableKey: string): Credentia
   if (tokenPublishableKey !== publishableKey) {
     throw new IntegrationError(
       "credential_key_mismatch",
-      "initPaymentSession(): `sdkAuthorization` was created for a different publishable key than the one passed to Hyper().",
+      "initPaymentSession(): `sdkAuthorization` was created for a different publishable key than the one passed to OpenPurchase().",
     );
   }
 
