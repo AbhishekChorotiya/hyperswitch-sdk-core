@@ -1,6 +1,6 @@
 # @repo/eslint-plugin
 
-Our ESLint rules (`eslint-plugin-hyperswitch` in doc 20 §2). `@repo/eslint-config` registers the plugin as `hyperswitch` and turns on `configs.recommended` for every package.
+Our ESLint rules (`eslint-plugin-openpurchase` in doc 20 §2). `@repo/eslint-config` registers the plugin as `openpurchase` and turns on `configs.recommended` for every package.
 
 | Rule                               | In `recommended` | What it reports                                                                                                                                                                                      |
 | ---------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,11 +16,11 @@ Our ESLint rules (`eslint-plugin-hyperswitch` in doc 20 §2). `@repo/eslint-conf
 {
   files: ["src/**/*.ts"],
   rules: {
-    "hyperswitch/message-listener-requires-helper": [
+    "openpurchase/message-listener-requires-helper": [
       "error",
       { allowedFiles: ["src/shared/protocol/**"] },
     ],
-    "hyperswitch/navigation-only-in-loader": [
+    "openpurchase/navigation-only-in-loader": [
       "error",
       { allowedFiles: ["src/loader/navigation/**", "src/overlay/**/popup*"] },
     ],
@@ -35,5 +35,5 @@ The rules are syntactic: they match names, not types. A `MessagePort` stored in 
 TODO: the other rules listed in doc 20 §2 are not in this plugin:
 
 - `no-platform-globals-in-core`: covered by `platformNeutral` in `@repo/eslint-config` (`no-restricted-globals` and friends) and by `lib: ["es2022"]` in the core tsconfig.
-- `no-sensitive-in-telemetry`: covered by types (`Sensitive`, `NoSensitive`, `safe()` in `@hyperswitch/core`).
+- `no-sensitive-in-telemetry`: covered by types (`Sensitive`, `NoSensitive`, `safe()` in `@openpurchase/core`).
 - `no-server-owned-fields`: add it when the request builders exist.
