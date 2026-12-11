@@ -1,8 +1,8 @@
 # OpenPurchase Core
 
-Platform-neutral TypeScript shared by the [OpenPurchase web SDK](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk) (for the Hyperswitch backend) and the React Native SDK.
+Platform-neutral TypeScript shared by the [OpenPurchase web SDK](https://github.com/AbhishekChorotiya/openpurchase-web) (for the Hyperswitch backend) and the React Native SDK.
 
-> **Status:** early development (milestone M0). The design lives in the web SDK repo: [`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs).
+> **Status:** early development (milestone M0). The design lives in the web SDK repo: [`openpurchase-web/docs`](https://github.com/AbhishekChorotiya/openpurchase-web/tree/main/docs).
 
 ## How it is used
 
@@ -28,11 +28,11 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) and [AGENTS.md](./AGENTS.md).
 
 Key design docs:
 
-- [Shared core and React Native](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/17-shared-core-and-react-native.md)
-- [Headless architecture](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/25-headless-architecture.md)
-- [Form builder](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/24-form-builder.md)
-- [Contract evolution](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/28-contract-evolution-and-changeability.md)
-- [Repository, build and toolchain](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/29-repository-build-and-toolchain.md)
+- [Shared core and React Native](https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/17-shared-core-and-react-native.md)
+- [Headless architecture](https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/25-headless-architecture.md)
+- [Form builder](https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/24-form-builder.md)
+- [Contract evolution](https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/28-contract-evolution-and-changeability.md)
+- [Repository, build and toolchain](https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/29-repository-build-and-toolchain.md)
 
 ## License
 

@@ -4,7 +4,7 @@ import { posix } from "node:path";
 import { ASTUtils, ESLintUtils } from "@typescript-eslint/utils";
 
 const DOCS_URL =
-  "https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/blob/main/docs/20-developer-experience.md#2-tooling";
+  "https://github.com/AbhishekChorotiya/openpurchase-web/blob/main/docs/20-developer-experience.md#2-tooling";
 
 export const createRule = ESLintUtils.RuleCreator(() => DOCS_URL);
 

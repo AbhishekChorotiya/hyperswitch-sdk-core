@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        repository: [AbhishekChorotiya/hyperswitch-web-sdk]
+        repository: [AbhishekChorotiya/openpurchase-web]
     env:
       HAS_TOKEN: ${{ secrets.CONSUMERS_TOKEN != '' }}
     steps:

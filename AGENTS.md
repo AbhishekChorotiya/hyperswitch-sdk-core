@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Conventions for contributors and AI assistants. This repo is used as a git submodule (`core/`) by the web and React Native SDKs; nothing is published to npm. The design lives in
-[`hyperswitch-web-sdk/docs`](https://github.com/AbhishekChorotiya/hyperswitch-web-sdk/tree/main/docs); read the doc for the area you touch before changing it.
+[`openpurchase-web/docs`](https://github.com/AbhishekChorotiya/openpurchase-web/tree/main/docs); read the doc for the area you touch before changing it.
 
 AI assistants: load the `pragmatic-implementation` skill before any coding work.
 
