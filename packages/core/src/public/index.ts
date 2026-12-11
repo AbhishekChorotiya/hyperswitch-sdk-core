@@ -7,12 +7,12 @@ export type {
   PaymentSummary,
 } from "../domain/index.js";
 export {
-  type OpenPurchaseError,
-  type OpenPurchaseErrorCode,
-  type OpenPurchaseErrorType,
+  type OpError,
+  type OpErrorCode,
+  type OpErrorType,
   IntegrationError,
   type IntegrationErrorCode,
-  isOpenPurchaseError,
+  isOpError,
 } from "../errors/index.js";
-export type { OpenPurchase, OpenPurchaseFactory, OpenPurchaseOptions } from "./open-purchase.js";
+export type { OpenPurchase, OpFactory, OpOptions } from "./open-purchase.js";
 export type { PaymentSession, PaymentSessionOptions, SessionState } from "./payment-session.js";

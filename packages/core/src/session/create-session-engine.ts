@@ -5,9 +5,9 @@ import {
   createV1Gateway,
   type CredentialInput,
   parseCredential,
-  toOpenPurchaseError,
+  toOpError,
 } from "../api/index.js";
-import { ERROR_MESSAGES_EN, type OpenPurchaseErrorCode } from "../errors/index.js";
+import { ERROR_MESSAGES_EN, type OpErrorCode } from "../errors/index.js";
 import { err, ok, type Result } from "../lib/index.js";
 import type { ClockPort, DevicePort, HttpPort } from "../ports/index.js";
 import type { SessionState } from "../public/index.js";
@@ -50,7 +50,7 @@ export async function createSessionEngine(
   const { ports, logger } = config;
   const credential = parseCredential(config.credential, { publishableKey: config.publishableKey });
   const startedAt = ports.clock.now();
-  const messages = (code: OpenPurchaseErrorCode): string => ERROR_MESSAGES_EN[code];
+  const messages = (code: OpErrorCode): string => ERROR_MESSAGES_EN[code];
   const gateway = createV1Gateway({
     baseUrl: config.apiBaseUrl,
     publishableKey: config.publishableKey,
@@ -79,7 +79,7 @@ export async function createSessionEngine(
     return err(
       failure?.kind === "error"
         ? failure.error
-        : toOpenPurchaseError("internal_error", messages, { isRetryable: true }),
+        : toOpError("internal_error", messages, { isRetryable: true }),
     );
   }
 

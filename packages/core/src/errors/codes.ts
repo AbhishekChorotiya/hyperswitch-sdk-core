@@ -1,6 +1,6 @@
 // Error code unions and their categories.
-/** Category of a `OpenPurchaseError`. */
-export type OpenPurchaseErrorType =
+/** Category of a `OpError`. */
+export type OpErrorType =
   | "validation_error"
   | "card_error"
   | "payment_error"
@@ -11,7 +11,7 @@ export type OpenPurchaseErrorType =
   | "wallet_error";
 
 /** Stable code of an expected failure. */
-export type OpenPurchaseErrorCode =
+export type OpErrorCode =
   | "card_number_incomplete"
   | "card_number_invalid"
   | "card_brand_unsupported"
@@ -43,7 +43,7 @@ export type OpenPurchaseErrorCode =
   | "next_action_loop_exceeded"
   | "internal_error";
 
-export const HYPER_ERROR_TYPES: Readonly<Record<OpenPurchaseErrorCode, OpenPurchaseErrorType>> = {
+export const HYPER_ERROR_TYPES: Readonly<Record<OpErrorCode, OpErrorType>> = {
   card_number_incomplete: "validation_error",
   card_number_invalid: "validation_error",
   card_brand_unsupported: "validation_error",

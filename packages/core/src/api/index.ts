@@ -8,6 +8,6 @@ export { type CredentialInput, parseCredential } from "./credential.js";
 export { createV1Gateway, type PaymentsGateway } from "./payments-gateway.js";
 export type { PaymentUpdate } from "./readers/payment.js";
 export type { ClientInfo } from "./http/api-client.js";
-export { type ApiFailure, toOpenPurchaseError } from "./map-api-failure.js";
+export { type ApiFailure, toOpError } from "./map-api-failure.js";
 export type { ContractIssue } from "./readers/tolerant.js";
 export type { PaymentMethodList } from "./readers/payment-method-list.js";

@@ -1,12 +1,12 @@
-// The OpenPurchaseError shape: an expected failure returned as data.
-import type { OpenPurchaseErrorCode, OpenPurchaseErrorType } from "./codes.js";
+// The OpError shape: an expected failure returned as data.
+import type { OpErrorCode, OpErrorType } from "./codes.js";
 
 /** Expected failure (decline, validation problem, expiry). Returned as data, never thrown. */
-export interface OpenPurchaseError {
+export interface OpError {
   /** Broad category, for choosing how to react. */
-  readonly type: OpenPurchaseErrorType;
+  readonly type: OpErrorType;
   /** Stable; switch on this, never on `message`. */
-  readonly code: OpenPurchaseErrorCode;
+  readonly code: OpErrorCode;
   /** Localized, customer-safe text. */
   readonly message: string;
   /** Field that failed validation. */

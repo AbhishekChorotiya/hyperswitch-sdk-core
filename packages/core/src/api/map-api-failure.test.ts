@@ -1,9 +1,9 @@
-// Tests for mapApiFailure and toOpenPurchaseError.
+// Tests for mapApiFailure and toOpError.
 import { describe, expect, it } from "vitest";
 
 import { IntegrationError } from "../errors/index.js";
 import { type ApiResponse, ApiTransportError } from "./http/api-client.js";
-import { mapApiFailure, toOpenPurchaseError } from "./map-api-failure.js";
+import { mapApiFailure, toOpError } from "./map-api-failure.js";
 
 const messages = (code: string): string => `msg:${code}`;
 
@@ -16,9 +16,9 @@ const response = (status: number, body: unknown, requestId?: string): ApiRespons
 
 const envelope = (code: string): unknown => ({ error: { code } });
 
-describe("toOpenPurchaseError", () => {
+describe("toOpError", () => {
   it("builds the error from the code's type and the localized message", () => {
-    expect(toOpenPurchaseError("card_declined", messages)).toEqual({
+    expect(toOpError("card_declined", messages)).toEqual({
       type: "card_error",
       code: "card_declined",
       message: "msg:card_declined",
@@ -27,7 +27,7 @@ describe("toOpenPurchaseError", () => {
   });
 
   it("omits backendCode and requestId when absent", () => {
-    const error = toOpenPurchaseError("internal_error", messages);
+    const error = toOpError("internal_error", messages);
     expect(Object.hasOwn(error, "backendCode")).toBe(false);
     expect(Object.hasOwn(error, "requestId")).toBe(false);
   });
@@ -70,7 +70,7 @@ describe("mapApiFailure", () => {
     });
   });
 
-  it("maps known backend codes to their OpenPurchaseError code", () => {
+  it("maps known backend codes to their OpError code", () => {
     expect(mapApiFailure(response(400, envelope("IR_08"), "req-1"), messages)).toMatchObject({
       kind: "error",
       error: {

@@ -3,7 +3,7 @@ import {
   type ApiFailure,
   type PaymentsGateway,
   type PaymentUpdate,
-  toOpenPurchaseError,
+  toOpError,
 } from "../api/index.js";
 import {
   type CardDetails,
@@ -11,11 +11,7 @@ import {
   isTerminalPaymentStatus,
   type PaymentSummary,
 } from "../domain/index.js";
-import {
-  type OpenPurchaseError,
-  type OpenPurchaseErrorCode,
-  IntegrationError,
-} from "../errors/index.js";
+import { type OpError, type OpErrorCode, IntegrationError } from "../errors/index.js";
 import { type Backoff, err, type Result, retry, type Sensitive } from "../lib/index.js";
 import type { ClockPort, DevicePort } from "../ports/index.js";
 import { type Logger, safe } from "../telemetry/index.js";
@@ -40,7 +36,7 @@ export type ConfirmResult =
   | {
       readonly status: "failed" | "requires_payment_method" | "expired" | "unknown";
       readonly payment: PaymentSummary;
-      readonly error: OpenPurchaseError;
+      readonly error: OpError;
     };
 
 export interface ConfirmDeps {
@@ -50,7 +46,7 @@ export interface ConfirmDeps {
   readonly secureInput: SecureInputProvider | undefined;
   readonly device: DevicePort;
   readonly clock: ClockPort;
-  readonly messages: (code: OpenPurchaseErrorCode) => string;
+  readonly messages: (code: OpErrorCode) => string;
   readonly logger: Logger;
 }
 
@@ -79,7 +75,7 @@ export async function runConfirm(
     throw new IntegrationError("session_destroyed", "confirm(): the session was destroyed.");
   }
   if (state === "expired") {
-    return { status: "expired", payment, error: toOpenPurchaseError("session_expired", messages) };
+    return { status: "expired", payment, error: toOpError("session_expired", messages) };
   }
   // A completed payment returns its result again without an API call, so a double click is safe.
   if (state === "completed") return toResult(payment, undefined, messages);
@@ -143,7 +139,7 @@ export async function runConfirm(
       return {
         status: "unknown",
         payment,
-        error: toOpenPurchaseError("payment_outcome_unknown", messages),
+        error: toOpError("payment_outcome_unknown", messages),
       };
     }
     const isExpired = failure.error.code === "session_expired";
@@ -154,7 +150,7 @@ export async function runConfirm(
   async function reconcile(): Promise<Result<PaymentUpdate, ApiFailure>> {
     const unknown = err({
       kind: "error" as const,
-      error: toOpenPurchaseError("payment_outcome_unknown", messages),
+      error: toOpError("payment_outcome_unknown", messages),
     });
     try {
       const retrieved = await retry(
@@ -177,7 +173,7 @@ export async function runConfirm(
 function toResult(
   payment: PaymentSummary,
   update: PaymentUpdate | undefined,
-  messages: (code: OpenPurchaseErrorCode) => string,
+  messages: (code: OpErrorCode) => string,
 ): ConfirmResult {
   switch (classifyPaymentStatus(payment.status)) {
     case "succeeded": {
@@ -200,21 +196,21 @@ function toResult(
       return {
         status: "expired",
         payment,
-        error: toOpenPurchaseError("session_expired", messages),
+        error: toOpError("session_expired", messages),
       };
     }
     case "action_required": {
       return {
         status: "failed",
         payment,
-        error: toOpenPurchaseError("next_action_unsupported", messages),
+        error: toOpError("next_action_unsupported", messages),
       };
     }
     case "unconfirmed": {
       return {
         status: "failed",
         payment,
-        error: toOpenPurchaseError("api_unexpected_response", messages),
+        error: toOpError("api_unexpected_response", messages),
       };
     }
   }
@@ -222,10 +218,10 @@ function toResult(
 
 function declined(
   update: PaymentUpdate | undefined,
-  messages: (code: OpenPurchaseErrorCode) => string,
-): OpenPurchaseError {
+  messages: (code: OpErrorCode) => string,
+): OpError {
   return {
-    ...toOpenPurchaseError("card_declined", messages),
+    ...toOpError("card_declined", messages),
     ...(update?.declineMessage !== undefined && { message: update.declineMessage }),
     ...(update?.declineCode !== undefined && { declineCode: update.declineCode }),
   };

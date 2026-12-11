@@ -1,8 +1,8 @@
 // Maps a failed API call to what the flow should do next.
 import {
   HYPER_ERROR_TYPES,
-  type OpenPurchaseError,
-  type OpenPurchaseErrorCode,
+  type OpError,
+  type OpErrorCode,
   IntegrationError,
   type IntegrationErrorCode,
 } from "../errors/index.js";
@@ -10,17 +10,15 @@ import { type ApiResponse, ApiTransportError } from "./http/api-client.js";
 import { readBackendErrorCode } from "./readers/api-error.js";
 
 export type ApiFailure =
-  | { readonly kind: "error"; readonly error: OpenPurchaseError }
+  | { readonly kind: "error"; readonly error: OpError }
   | { readonly kind: "integration"; readonly error: IntegrationError }
   // reconcile: the payment moved on elsewhere (e.g. another tab confirmed it); retrieve and continue.
   | { readonly kind: "reconcile"; readonly backendCode: string };
 
-export type ErrorMessages = (code: OpenPurchaseErrorCode) => string;
+export type ErrorMessages = (code: OpErrorCode) => string;
 
 type Mapping =
-  | OpenPurchaseErrorCode
-  | "reconcile"
-  | { readonly integration: readonly [IntegrationErrorCode, string] };
+  OpErrorCode | "reconcile" | { readonly integration: readonly [IntegrationErrorCode, string] };
 
 const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_01: {
@@ -45,11 +43,11 @@ const BY_BACKEND_CODE: Readonly<Record<string, Mapping>> = {
   IR_39: "payment_method_unavailable",
 };
 
-export function toOpenPurchaseError(
-  code: OpenPurchaseErrorCode,
+export function toOpError(
+  code: OpErrorCode,
   messages: ErrorMessages,
   extra: { isRetryable?: boolean; backendCode?: string; requestId?: string | undefined } = {},
-): OpenPurchaseError {
+): OpError {
   const { isRetryable = false, backendCode, requestId } = extra;
   return {
     type: HYPER_ERROR_TYPES[code],
@@ -66,12 +64,9 @@ export function mapApiFailure(
   failure: ApiResponse | ApiTransportError,
   messages: ErrorMessages,
 ): ApiFailure {
-  const asError = (
-    code: OpenPurchaseErrorCode,
-    extra?: Parameters<typeof toOpenPurchaseError>[2],
-  ): ApiFailure => ({
+  const asError = (code: OpErrorCode, extra?: Parameters<typeof toOpError>[2]): ApiFailure => ({
     kind: "error",
-    error: toOpenPurchaseError(code, messages, extra),
+    error: toOpError(code, messages, extra),
   });
 
   if (failure instanceof ApiTransportError) {

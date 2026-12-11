@@ -4,7 +4,7 @@ import type { AvailablePaymentMethod, PaymentSummary } from "../domain/index.js"
 /** Lifecycle state of a session. */
 export type SessionState = "ready" | "busy" | "completed" | "expired" | "destroyed";
 
-/** Options of `openPurchase.initPaymentSession()`. */
+/** Options of `op.initPaymentSession()`. */
 export interface PaymentSessionOptions {
   /** The payment's `client_secret`. Pass exactly one of `clientSecret` and `sdkAuthorization`. */
   readonly clientSecret?: string;

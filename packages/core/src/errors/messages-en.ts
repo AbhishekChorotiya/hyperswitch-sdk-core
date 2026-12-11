@@ -1,7 +1,7 @@
 // English customer-facing text for each error code.
-import type { OpenPurchaseErrorCode } from "./codes.js";
+import type { OpErrorCode } from "./codes.js";
 
-export const ERROR_MESSAGES_EN: Readonly<Record<OpenPurchaseErrorCode, string>> = {
+export const ERROR_MESSAGES_EN: Readonly<Record<OpErrorCode, string>> = {
   card_number_incomplete: "Your card number is incomplete.",
   card_number_invalid: "Your card number is invalid.",
   card_brand_unsupported: "This card brand is not accepted.",

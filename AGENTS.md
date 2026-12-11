@@ -19,7 +19,7 @@ There is no build: core is TypeScript source that each SDK compiles (doc 29 §3.
 ## Rules
 
 - **Core is platform-neutral** (doc 17 §3). No DOM, no Node built-ins, no `fetch`, timers, `Date.now()` or `Math.random()`. Use the ports in `src/ports`. Lint and `lib: ["es2022"]` enforce this.
-- **Expected failures are values** (`Result`, `OpenPurchaseError`); integration mistakes throw `IntegrationError` (doc 14).
+- **Expected failures are values** (`Result`, `OpError`); integration mistakes throw `IntegrationError` (doc 14).
 - **Imports:** another top-level folder of `src` only through its `index.ts` (`../lib/index.js`); files in the same folder import each other directly. Lint enforces it (doc 03 §5).
 - **Names** follow doc 04: kebab-case files, named exports only, no enums (string-literal unions), `is/has/can…` booleans, `camelCase` in the SDK and `snake_case` only in wire types.
 - **Normal flow first.** Browser, connector or backend quirks go in a `with<Workaround>` wrapper in a `workarounds/` folder, with a JSDoc that says when to remove it (doc 04 §10).
@@ -33,7 +33,7 @@ There is no build: core is TypeScript source that each SDK compiles (doc 29 §3.
 ```
 packages/core/src/
   public/   merchant-facing types (re-exported by @openpurchase/js)
-  errors/   OpenPurchaseError, IntegrationError, codes
+  errors/   OpError, IntegrationError, codes
   ports/    platform interfaces (http, clock, random, device, telemetry transport)
   domain/   payment summary, payment methods, status classification
   lib/      result, async (sleep, timeout, retry), ids

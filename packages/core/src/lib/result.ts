@@ -1,7 +1,7 @@
 // The Result type for operations that can fail in an expected way.
-import type { OpenPurchaseError } from "../errors/index.js";
+import type { OpError } from "../errors/index.js";
 
-export type Result<T, E = OpenPurchaseError> = Ok<T> | Err<E>;
+export type Result<T, E = OpError> = Ok<T> | Err<E>;
 
 export interface Ok<T> {
   readonly ok: true;
