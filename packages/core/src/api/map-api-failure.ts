@@ -1,6 +1,6 @@
 // Maps a failed API call to what the flow should do next.
 import {
-  HYPER_ERROR_TYPES,
+  OP_ERROR_TYPES,
   type OpError,
   type OpErrorCode,
   IntegrationError,
@@ -50,7 +50,7 @@ export function toOpError(
 ): OpError {
   const { isRetryable = false, backendCode, requestId } = extra;
   return {
-    type: HYPER_ERROR_TYPES[code],
+    type: OP_ERROR_TYPES[code],
     code,
     message: messages(code),
     isRetryable,

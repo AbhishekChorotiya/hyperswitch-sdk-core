@@ -1,6 +1,6 @@
 // Public barrel for the errors folder.
 export {
-  HYPER_ERROR_TYPES,
+  OP_ERROR_TYPES,
   type OpErrorCode,
   type OpErrorType,
   type IntegrationErrorCode,

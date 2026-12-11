@@ -43,7 +43,7 @@ export type OpErrorCode =
   | "next_action_loop_exceeded"
   | "internal_error";
 
-export const HYPER_ERROR_TYPES: Readonly<Record<OpErrorCode, OpErrorType>> = {
+export const OP_ERROR_TYPES: Readonly<Record<OpErrorCode, OpErrorType>> = {
   card_number_incomplete: "validation_error",
   card_number_invalid: "validation_error",
   card_brand_unsupported: "validation_error",
